@@ -206,11 +206,11 @@ def _home_group(category: str) -> str | None:
     return None
 
 
-def search_homes(lat: float, lng: float, rent_kind: str | None = None,
+def search_homes(lat: float, lng: float, rent_kind: str | None = None, home_group: str | None = None,
                  radius: int = 3000, n: int = 8) -> tuple[str | None, list]:
     """주변 주거건물 후보 (추천용) → (검색한 집의 그룹, 같은 그룹 후보 n곳).
-    그룹: 50m 안 주거시설 → 전월세 유형 → 150m 안 가장 가까운 주거시설 순. 셋 다 모르면 추천하지 않는다
-    (아파트와 원룸을 섞어 추천하면 쓸모가 없다)."""
+    그룹: 건축물대장(home_group) → 50m 안 주거시설 → 전월세 유형 → 150m 안 가장 가까운 주거시설 순.
+    다 모르면 추천하지 않는다 (아파트와 원룸을 섞어 추천하면 쓸모가 없다)."""
     if not KAKAO_API_KEY:
         return None, []
     jobs = [POOL.submit(_paged_search, "https://dapi.kakao.com/v2/local/search/keyword.json", {
@@ -228,7 +228,7 @@ def search_homes(lat: float, lng: float, rent_kind: str | None = None,
     def nearest_group(max_dist):
         return next((p["group"] for p in homes if p["distance"] <= max_dist), None)
 
-    group = nearest_group(50) or RENT_GROUP.get((rent_kind or "").split("·")[0]) or nearest_group(150)
+    group = home_group or nearest_group(50) or RENT_GROUP.get((rent_kind or "").split("·")[0]) or nearest_group(150)
     if group is None:
         return None, []
     # 150m 안은 시설 목록이 거의 같아 점수도 같다 → 추천 의미가 없다

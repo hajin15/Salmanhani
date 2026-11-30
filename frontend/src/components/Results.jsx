@@ -21,7 +21,7 @@ export default function Results({ data, kakaoKey, onPick }) {
     let live = true;
     setHomes(null);
     api('POST', '/api/recommend', {
-      lat: data.lat, lng: data.lng, total: data.total, weights: data.weights, kind: data.rent?.kind,
+      lat: data.lat, lng: data.lng, total: data.total, weights: data.weights, kind: data.rent?.kind, home_group: data.home_group,
     })
       .then(({ ok, data: d }) => {
         if (live) { setHomes(ok ? d.results : []); setGroup(ok ? d.group : null); setBetter(ok ? d.better !== false : true); }
@@ -88,9 +88,11 @@ export default function Results({ data, kakaoKey, onPick }) {
           <Hint>주변 3km 건물들의 점수를 계산하고 있어요.</Hint>
         ) : homes.length === 0 ? (
           <Hint>
-            {group
-              ? `주변 3km에서 점수를 낼 수 있는 ${group}을 찾지 못했어요.`
-              : '이 집의 건물 종류(아파트/원룸)를 알 수 없어 추천하지 않았어요.'}
+            {data.home_group === '집 아님'
+              ? '건축물대장상 주거용 건물이 아닌 주소라 주변 집을 추천하지 않았어요.'
+              : group
+                ? `주변 3km에서 점수를 낼 수 있는 ${group}을 찾지 못했어요.`
+                : '이 집의 건물 종류(아파트/원룸)를 알 수 없어 추천하지 않았어요.'}
           </Hint>
         ) : (
           <>
