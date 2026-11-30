@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
-import { Button, Err, LinkButton, Small, color } from '../styles.jsx';
+import { Button, Err, LinkButton, Small, color, radius } from '../styles.jsx';
 import { api } from '../lib.js';
 
 // 저장 탭: 로그인한 상태로 분석한 주소 기록과 즐겨찾기.
@@ -127,30 +127,32 @@ function Checklist({ item }) {
   );
 }
 
+// 전체 / 즐겨찾기: 알약 칩 (선택되면 노랑)
 const Tabs = styled.div`
   display: flex;
-  gap: 16px;
-  margin: 12px 0 8px;
-  border-bottom: 1px solid ${color.rule};
+  gap: 8px;
+  margin: 14px 0 12px;
 `;
 
 const Tab = styled.button`
   font: inherit;
-  font-size: 15px;
-  background: none;
-  border: none;
-  padding: 6px 0;
+  font-size: 14px;
+  background: ${color.paper};
+  border: 1px solid ${color.rule};
+  border-radius: ${radius.pill};
+  padding: 7px 16px;
   cursor: pointer;
   color: ${color.ink2};
-  border-bottom: 2px solid transparent;
-  &[aria-selected='true'] { color: ${color.ink}; font-weight: 700; border-bottom-color: ${color.ink}; }
+  &[aria-selected='true'] { color: ${color.ink}; font-weight: 700; background: ${color.plate}; border-color: ${color.plate}; }
 `;
 
 const List = styled.ul`
   list-style: none;
   > li {
-    padding: 8px 0 12px;
-    border-bottom: 1px solid ${color.rule};
+    padding: 8px 14px 10px 4px;
+    margin-bottom: 10px;
+    background: ${color.paper};
+    border-radius: ${radius.box};
     font-size: 15px;
   }
 `;
@@ -165,7 +167,7 @@ const Row = styled.div`
 
 const Details = styled.details`
   margin-left: 54px;  /* ☆ 버튼 너비만큼 들여서 주소와 줄을 맞춘다 */
-  summary { font-size: 14px; color: ${color.plate}; cursor: pointer; padding: 6px 0; min-height: 32px; }
+  summary { font-size: 14px; color: ${color.point}; font-weight: 600; cursor: pointer; padding: 6px 0; min-height: 32px; }
   ul { list-style: none; margin: 4px 0 10px; }
   li { display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: 14px; }
   li > span { flex: 1; }
@@ -176,7 +178,7 @@ const Details = styled.details`
     padding: 10px 12px;
     background: ${color.field};
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: 12px;
     resize: vertical;
     &:focus { outline: none; background: ${color.paper}; border-color: ${color.ink}; }
   }
@@ -194,7 +196,7 @@ const Mark = styled.button`
   background: ${color.paper};
   color: ${color.ink2};
   cursor: pointer;
-  &[aria-pressed='true'][data-v='ok']  { background: ${color.plate}; border-color: ${color.plate}; color: #fff; }
+  &[aria-pressed='true'][data-v='ok']  { background: ${color.plate}; border-color: ${color.plate}; color: ${color.ink}; font-weight: 700; }
   &[aria-pressed='true'][data-v='bad'] { background: ${color.alert}; border-color: ${color.alert}; color: #fff; }
 `;
 
@@ -205,7 +207,7 @@ const Star = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  color: ${color.plate};
+  color: ${color.point};
 `;
 
 const Del = styled.button`

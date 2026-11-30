@@ -1,16 +1,21 @@
-/* 살만하니 — 흰 종이, 검은 글씨, 포인트는 도로명주소판 파랑 하나 */
+/* 살만하니 — 회색 바탕 위 흰 카드, 포인트는 노랑 하나 (디자인 레퍼런스/) */
 import { Global, css, keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 
 export const color = {
-  paper: '#FFFFFF',
-  ink:   '#000000',
-  ink2:  '#5C5C5C',  // 보조 글씨
-  rule:  '#E2E2E2',  // 구분선·트랙
-  field: '#F4F4F4',  // 입력창 바탕
-  plate: '#1F4E9C',  // 도로명주소판 파랑 — 유일한 포인트 색
-  alert: '#C4202F',  // 에러에만
+  bg:    '#F2F3F5',  // 화면 바탕 (카드 밖)
+  paper: '#FFFFFF',  // 카드
+  ink:   '#191F28',  // 본문·제목
+  ink2:  '#6B7684',  // 보조 글씨
+  rule:  '#E5E8EB',  // 구분선·트랙
+  field: '#F2F3F5',  // 입력창·카드 안 작은 칸
+  plate: '#FFD600',  // 포인트 노랑 — 면(버튼·점수 원·막대)에만. 위 글씨는 ink
+  soft:  '#FFF6C7',  // 연노랑 강조 바탕
+  point: '#8A6400',  // 흰 바탕 위 포인트 '글씨' (노랑 글씨는 안 읽혀서 진한 황토)
+  alert: '#D92D20',  // 에러에만
 };
+
+export const radius = { card: '20px', box: '14px', pill: '999px' };
 
 export const mobile = '@media (max-width: 480px)';
 
@@ -22,14 +27,14 @@ export function GlobalStyle() {
         :root { color-scheme: light; }
         body {
           font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
-          background: ${color.paper};
+          background: ${color.bg};
           color: ${color.ink};
           line-height: 1.6;
           min-height: 100vh;
           -webkit-text-size-adjust: 100%;  /* 가로 전환 시 글자 확대 방지 */
           word-break: keep-all;            /* 한국어는 어절 단위로 줄바꿈 */
         }
-        :focus-visible { outline: 2px solid ${color.plate}; outline-offset: 2px; }
+        :focus-visible { outline: 2px solid ${color.ink}; outline-offset: 2px; }
         input[type='range'] { width: 100%; accent-color: ${color.plate}; }
       `}
     />
@@ -43,8 +48,8 @@ const field = css`
   color: ${color.ink};
   background: ${color.field};
   border: 1px solid transparent;
-  border-radius: 4px;
-  &::placeholder { color: #8a8a8a; }
+  border-radius: 12px;
+  &::placeholder { color: #8B95A1; }
   &:focus { outline: none; background: ${color.paper}; border-color: ${color.ink}; }
 `;
 
@@ -52,7 +57,7 @@ export const TextInput = styled.input`
   ${field};
   flex: 1;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 14px 16px;
 `;
 
 export const NumberInput = styled.input`
@@ -65,16 +70,18 @@ export const NumberInput = styled.input`
 // secondary는 DOM으로 넘기지 않는다 (React 경고 방지)
 export const Button = styled('button', { shouldForwardProp: (p) => p !== 'secondary' })`
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  border-radius: 4px;
-  padding: 12px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 14px;
+  padding: 14px 22px;
   cursor: pointer;
   white-space: nowrap;
-  border: 1px solid ${color.ink};
-  background: ${(p) => (p.secondary ? color.paper : color.ink)};
-  color: ${(p) => (p.secondary ? color.ink : color.paper)};
-  &:disabled { opacity: 0.4; cursor: default; }
+  color: ${color.ink};
+  border: 1px solid ${(p) => (p.secondary ? color.rule : color.plate)};
+  background: ${(p) => (p.secondary ? color.paper : color.plate)};
+  transition: filter 0.15s;
+  &:hover:not(:disabled) { filter: brightness(0.96); }
+  &:disabled { opacity: 0.45; cursor: default; }
 `;
 
 // 밑줄만 있는 조용한 텍스트 버튼
@@ -89,14 +96,13 @@ export const LinkButton = styled.button`
   text-underline-offset: 3px;
 `;
 
+// 섹션 = 흰 카드
 export const Block = styled.section`
-  margin-top: 56px;
-  h2 {
-    font-size: 18px;
-    font-weight: 700;
-    padding-bottom: 10px;
-    border-bottom: 2px solid ${color.ink};
-  }
+  margin-top: 16px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
+  padding: 22px 20px;
+  h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 `;
 
 export const Hint = styled.p`
@@ -121,7 +127,7 @@ export const Spinner = styled.div`
   width: 20px;
   height: 20px;
   border: 2px solid ${color.rule};
-  border-top-color: ${color.ink};
+  border-top-color: ${color.plate};
   border-radius: 50%;
   animation: ${spin} 0.8s linear infinite;
   margin-bottom: 12px;

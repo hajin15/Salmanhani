@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Button, LinkButton, TextInput, color, mobile } from '../styles.jsx';
+import { Button, LinkButton, TextInput, color, mobile, radius } from '../styles.jsx';
 import { CATEGORY_LABELS, dur } from '../lib.js';
 
 export default function SearchSection({ demoMode, loading, recent, weights, onWeightsChange, onSearch, onError, query }) {
@@ -90,11 +90,11 @@ export function WeightSliders({ id, weights, onChange }) {
 }
 
 const Wrap = styled.section`
-  padding: 56px 0 32px;
-  h1 { font-size: 30px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+  padding: 28px 0 8px;
+  h1 { font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
   ${mobile} {
-    padding-top: 40px;
-    h1 { font-size: 25px; }
+    padding-top: 16px;
+    h1 { font-size: 26px; }
   }
 `;
 
@@ -104,29 +104,37 @@ const Lead = styled.p`
   font-size: 15px;
 `;
 
+// 검색창 + 버튼을 흰 카드 하나에
 const SearchRow = styled.div`
   display: flex;
   gap: 8px;
-  margin-top: 28px;
+  margin-top: 24px;
+  padding: 16px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
   ${mobile} { flex-direction: column; }
 `;
 
-// 최근 검색: 칩보다 조용한 밑줄 링크
+// 최근 검색: 흰 알약 칩
 const Recent = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 14px;
   font-size: 14px;
   button {
-    color: ${color.ink2};
-    text-decoration-color: ${color.rule};
+    color: ${color.ink};
+    text-decoration: none;
+    background: ${color.paper};
+    border: 1px solid ${color.rule};
+    border-radius: ${radius.pill};
+    padding: 7px 14px;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  button:hover { color: ${color.ink}; text-decoration-color: ${color.ink}; }
+  button:hover { background: ${color.soft}; border-color: ${color.plate}; }
 `;
 
 const Notice = styled.p`
@@ -144,8 +152,11 @@ const Panel = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px 24px;
-  margin-top: 16px;
+  margin-top: 12px;
+  padding: 20px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
   label { display: flex; justify-content: space-between; font-size: 14px; }
-  label span { font-variant-numeric: tabular-nums; color: ${color.ink2}; }
+  label span { font-variant-numeric: tabular-nums; font-weight: 700; }
   ${mobile} { grid-template-columns: 1fr; }
 `;
