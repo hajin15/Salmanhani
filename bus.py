@@ -121,9 +121,10 @@ if __name__ == "__main__":
 
     # 5) API 실패는 '정류장 0곳'이 아니라 FetchError여야 한다 (조용히 0곳 → 66점/70점 흔들림 버그)
     import kakao, requests
-    _real_get = requests.get
+    # fetch_json은 kakao.SESSION.get을 쓴다. 예전엔 requests.get을 바꿔서 실제 서버를 가짜 키로 부르고 통과했다
+    _real_get = kakao.SESSION.get
     def _boom(*a, **k): raise requests.ConnectionError("down")
-    kakao.requests.get, _key = _boom, API_KEY
+    kakao.SESSION.get, _key = _boom, API_KEY
     API_KEY = API_KEY or "x"
     try:
         search_bus_stops(36.3575, 127.3068)
@@ -131,7 +132,7 @@ if __name__ == "__main__":
     except FetchError:
         pass
     finally:
-        kakao.requests.get, API_KEY = _real_get, _key
+        kakao.SESSION.get, API_KEY = _real_get, _key
 
     print(f"OK - 위도1도 {_haversine(37.0,127.0,38.0,127.0)}m / 강남역~역삼역 {d}m")
 
