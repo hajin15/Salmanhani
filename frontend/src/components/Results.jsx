@@ -14,6 +14,7 @@ export default function Results({ data, kakaoKey, onPick }) {
   const scoreRef = useRef(null);
   const [homes, setHomes] = useState(null);  // null = 계산 중
   const [group, setGroup] = useState(null);  // 아파트 / 원룸·오피스텔 / 빌라·주택 (모르면 null)
+  const [better, setBetter] = useState(true);  // false = 더 높은 곳이 없어 주변 최상위를 보여줌
 
   // 추천은 후보마다 시설을 새로 조회해서 몇 초 걸린다 → 결과를 먼저 보여주고 따로 부른다
   useEffect(() => {
@@ -22,7 +23,9 @@ export default function Results({ data, kakaoKey, onPick }) {
     api('POST', '/api/recommend', {
       lat: data.lat, lng: data.lng, total: data.total, weights: data.weights, kind: data.rent?.kind,
     })
-      .then(({ ok, data: d }) => { if (live) { setHomes(ok ? d.results : []); setGroup(ok ? d.group : null); } })
+      .then(({ ok, data: d }) => {
+        if (live) { setHomes(ok ? d.results : []); setGroup(ok ? d.group : null); setBetter(ok ? d.better !== false : true); }
+      })
       .catch(() => { if (live) setHomes([]); });
     return () => { live = false; };
   }, [data]);
@@ -82,15 +85,26 @@ export default function Results({ data, kakaoKey, onPick }) {
       <Block data-reveal>
         <h2>이런 집은 어때요?</h2>
         {homes === null ? (
-          <Hint>주변 1km 건물들의 점수를 계산하고 있어요.</Hint>
+          <Hint>주변 3km 건물들의 점수를 계산하고 있어요.</Hint>
         ) : homes.length === 0 ? (
-          <Hint>주변 1km {group ?? '주거건물'} 중 이 집보다 점수 높은 곳을 찾지 못했어요.</Hint>
+          <Hint>
+            {group
+              ? `주변 3km에서 점수를 낼 수 있는 ${group}을 찾지 못했어요.`
+              : '이 집의 건물 종류(아파트/원룸)를 알 수 없어 추천하지 않았어요.'}
+          </Hint>
         ) : (
           <>
-            <Hint>주변 1km {group ?? '주거건물'} 중 이 집보다 생활 점수가 높은 곳이에요. 실제 매물 여부는 따로 확인해 주세요. 누르면 바로 분석해요.</Hint>
+            <Hint>
+              {better
+                ? `주변 3km ${group ?? '주거건물'} 중 이 집보다 생활 점수가 높은 곳이에요.`
+                : homes.every((h) => h.total === data.total)
+                  ? `이 집이 주변 3km ${group ?? '주거건물'} 중 최상위예요. 생활 점수가 같은 곳이에요.`
+                  : `이 집이 주변 3km ${group ?? '주거건물'} 중 최상위예요. 그다음으로 생활 점수가 높은 곳이에요.`}
+              {' '}실제 매물 여부는 따로 확인해 주세요. 누르면 바로 분석해요.
+            </Hint>
             <Homes>
               {homes.map((h) => (
-                <li key={h.name}>
+                <li key={`${h.name}|${h.address}`}>
                   <button type="button" onClick={() => onPick(h.address || h.name, h.name)}>
                     <b>{h.total}<small>점 · {h.grade.grade}</small></b>
                     <span>{h.name}</span>

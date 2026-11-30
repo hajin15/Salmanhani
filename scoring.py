@@ -5,6 +5,8 @@
 가중치는 사용자 슬라이더로 조정 가능
 """
 
+import math
+
 
 # 기본 카테고리 가중치 (합 = 100)
 DEFAULT_WEIGHTS = {
@@ -40,7 +42,7 @@ def _count_within(places: list, max_dist: int) -> int:
 # ─── 카테고리별 0.0~1.0 점수 계산 ──────────────────────────────────
 
 def _score_transit(facilities: dict) -> float:
-    """교통: 지하철 거리 + 버스 정류장 수 (버스는 bus.py / 공공데이터포털 TAGO)"""
+    """교통: 지하철 거리 + 버스 정류장 수 (버스는 bus.py — 서울은 서울시 API, 그 밖은 TAGO)"""
     subway = facilities.get("subway", [])
     bus = facilities.get("bus", [])
 
@@ -112,9 +114,11 @@ def _score_food(facilities: dict) -> float:
     restaurants = facilities.get("restaurant", [])
     cafes = facilities.get("cafe", [])
 
-    # 500m 이내 음식점 수 (카카오 검색은 최대 45건까지만 받는다)
-    r_count = _count_within(restaurants, 500)
-    if r_count >= 40:
+    # 500m 이내 음식점 수. 목록은 45건에서 끊기므로 총개수(restaurant_500)를 쓰고, 데모면 목록으로 센다
+    r_count = facilities.get("restaurant_500")
+    if r_count is None:
+        r_count = _count_within(restaurants, 500)
+    if r_count >= 50:
         rs = 0.85
     elif r_count >= 25:
         rs = 0.70
@@ -276,11 +280,18 @@ def calculate(facilities: dict, weights: dict | None = None) -> dict:
 
 
 def _normalize_weights(weights: dict) -> dict:
-    """가중치 합이 100이 되도록 정규화"""
-    total = sum(weights.get(k, 0) for k in DEFAULT_WEIGHTS)
+    """가중치 합이 100이 되도록 정규화. 요청 바디에서 그대로 오므로 빠졌거나 숫자가 아닌·음수 값은 기본값으로."""
+    if not isinstance(weights, dict):
+        weights = {}
+    w = {}
+    for k, default in DEFAULT_WEIGHTS.items():
+        v = weights.get(k)
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+        w[k] = v if ok else default
+    total = sum(w.values())
     if total == 0:
         return DEFAULT_WEIGHTS.copy()
-    return {k: weights.get(k, DEFAULT_WEIGHTS[k]) / total * 100 for k in DEFAULT_WEIGHTS}
+    return {k: v / total * 100 for k, v in w.items()}
 
 
 def grade(total: int) -> dict:
@@ -297,3 +308,16 @@ def grade(total: int) -> dict:
         return {"grade": "D", "emoji": "😕", "text": "생활 인프라가 다소 부족해요."}
     else:
         return {"grade": "F", "emoji": "😞", "text": "인프라가 많이 부족한 위치예요."}
+
+
+if __name__ == "__main__":
+    # 가중치: 빠진 키·문자열·음수·NaN·dict 아님 → 해당 칸만 기본값, 합은 언제나 100
+    for bad in ({"transit": 50}, {"transit": "20"}, {"food": -5}, {"safety": float("nan")}, ["x"], None, {}):
+        w = _normalize_weights(bad)
+        assert abs(sum(w.values()) - 100) < 1e-9, (bad, w)
+    assert _normalize_weights({"transit": "20"}) == _normalize_weights(DEFAULT_WEIGHTS)
+    # 식생활: 총개수 50곳부터 음식점 상한, 49곳은 아래 칸
+    assert _score_food({"restaurant_500": 50}) == 0.85
+    assert _score_food({"restaurant_500": 49}) == 0.70
+    assert _score_food({"restaurant": [{"distance": 100}] * 45}) == 0.70  # 데모: 목록 45건으로 센다
+    print("ok")

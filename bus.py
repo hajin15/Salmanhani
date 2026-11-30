@@ -1,5 +1,5 @@
 """
-버스정류장 조회 모듈 (공공데이터포털 TAGO)
+버스정류장 조회 모듈 (서울: 서울시 버스정보시스템, 그 밖: 공공데이터포털 TAGO)
 
 카카오 장소 DB에는 버스정류장이 없어서 별도 제공자를 쓴다.
 DATA_GO_KR_API_KEY가 없으면 데모(Mock) 데이터를 반환한다.
@@ -31,10 +31,39 @@ def _haversine(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
     return int(round(2 * r * math.asin(math.sqrt(a))))
 
 
+SEOUL_ENDPOINT = "http://ws.bus.go.kr/api/rest/stationinfo/getStationByPos"
+
+
+def _seoul_stops(lat: float, lng: float, radius: int) -> list:
+    """서울 버스정보시스템 (TAGO가 서울을 안 다뤄서). 서울 밖이면 headerCd 4 = 결과 없음 → []."""
+    data = fetch_json(SEOUL_ENDPOINT, {
+        "serviceKey": API_KEY, "tmX": lng, "tmY": lat, "radius": radius, "resultType": "json",
+    })
+    code = (data.get("msgHeader") or {}).get("headerCd")
+    if code == "4":
+        return []
+    if code != "0":  # 키 미승인·트래픽 초과 등
+        raise FetchError(f"서울 버스 headerCd={code}")
+    stops = []
+    for s in (data.get("msgBody") or {}).get("itemList") or []:
+        try:
+            s_lat, s_lng, d = float(s["gpsY"]), float(s["gpsX"]), int(s["dist"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        stops.append({"name": s.get("stationNm", "정류장"), "distance": d, "address": "",
+                      "lat": s_lat, "lng": s_lng})
+    return sorted(stops, key=lambda x: x["distance"])
+
+
 def search_bus_stops(lat: float, lng: float, radius: int = TAGO_FIXED_RADIUS) -> list:
-    """주변 버스정류장 → [{'name':..., 'distance':..., 'address':...}] (kakao.py와 같은 형태)"""
+    """주변 버스정류장 → [{'name':..., 'distance':..., 'address':...}] (kakao.py와 같은 형태)
+    서울 API를 먼저 보고(0.1초) 없으면 TAGO. 지역 판별 없이 서울 밖은 서울 API가 빈 결과를 준다."""
     if not API_KEY:
         return _mock_facilities(lat, lng, "bus", radius)
+
+    seoul = _seoul_stops(lat, lng, radius)
+    if seoul:
+        return seoul
 
     data = fetch_json(ENDPOINT, {
         "serviceKey": API_KEY,

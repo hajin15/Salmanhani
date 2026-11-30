@@ -45,6 +45,7 @@ KEYWORD = {
 # 키워드는 이름만 맞아도 걸린다 ("노원역지구대 개방화장실"). 카테고리에 이 말이 있어야 남긴다.
 KEYWORD_CATEGORY = {
     "police": "경찰서",
+    "gym": "스포츠,레저",  # 없으면 '용평콘도'(숙박)·체형관리(미용)까지 헬스장으로 잡혔다
 }
 
 # 버스정류장은 여기에 없다 — 카카오 장소 DB가 정류장을 담고 있지 않다.
@@ -109,8 +110,8 @@ class FetchError(Exception):
 
 
 def fetch_json(url: str, params: dict, headers: dict | None = None) -> dict:
-    # ponytail: 1회 재시도만. 공공 API가 자주 흔들리면 백오프나 캐시를 붙인다.
-    for _ in range(2):
+    # ponytail: 2회 재시도(총 3번, 최악 15초). 그래도 자주 실패하면 백오프나 캐시를 붙인다.
+    for _ in range(3):
         try:
             res = SESSION.get(url, headers=headers, params=params, timeout=5)
             res.raise_for_status()
@@ -160,6 +161,16 @@ def search_nearby(lat: float, lng: float, category_key: str, radius: int = 1500)
     })
 
 
+def count_nearby(lat: float, lng: float, category_key: str, radius: int) -> int | None:
+    """반경 안 시설 총개수. 목록 검색은 45건에서 끊기므로 meta.total_count를 쓴다. 데모면 None."""
+    if not KAKAO_API_KEY:
+        return None
+    data = fetch_json("https://dapi.kakao.com/v2/local/search/category.json", {
+        "category_group_code": CATEGORY[category_key], "x": lng, "y": lat, "radius": radius, "size": 1,
+    }, HEADERS)
+    return data.get("meta", {}).get("total_count", 0)
+
+
 def search_nearby_keyword(lat: float, lng: float, category_key: str, radius: int = 1500) -> list:
     """대분류 코드가 없는 시설(헬스장 등)을 키워드로 검색"""
     if not KAKAO_API_KEY:
@@ -196,9 +207,10 @@ def _home_group(category: str) -> str | None:
 
 
 def search_homes(lat: float, lng: float, rent_kind: str | None = None,
-                 radius: int = 1000, n: int = 8) -> tuple[str | None, list]:
+                 radius: int = 3000, n: int = 8) -> tuple[str | None, list]:
     """주변 주거건물 후보 (추천용) → (검색한 집의 그룹, 같은 그룹 후보 n곳).
-    그룹은 검색 지점 50m 안 주거시설 분류 → 전월세 유형 순으로 정하고, 둘 다 모르면 전부 섞는다."""
+    그룹: 50m 안 주거시설 → 전월세 유형 → 150m 안 가장 가까운 주거시설 순. 셋 다 모르면 추천하지 않는다
+    (아파트와 원룸을 섞어 추천하면 쓸모가 없다)."""
     if not KAKAO_API_KEY:
         return None, []
     jobs = [POOL.submit(_paged_search, "https://dapi.kakao.com/v2/local/search/keyword.json", {
@@ -209,13 +221,18 @@ def search_homes(lat: float, lng: float, rent_kind: str | None = None,
         for p in f.result():
             g = _home_group(p["category"])
             if g and "(예정)" not in p["name"]:
-                seen.setdefault(p["name"], {**p, "group": g})
+                # 이름만으로 묶으면 '동아'처럼 흔한 이름의 다른 건물이 빠진다. 여러 검색어에 같은 건물이 걸리는 건 주소로 묶인다
+                seen.setdefault((p["name"], p["address"]), {**p, "group": g})
     homes = sorted(seen.values(), key=lambda p: p["distance"])
 
-    group = next((p["group"] for p in homes if p["distance"] <= 50), None) \
-        or RENT_GROUP.get((rent_kind or "").split("·")[0])
+    def nearest_group(max_dist):
+        return next((p["group"] for p in homes if p["distance"] <= max_dist), None)
+
+    group = nearest_group(50) or RENT_GROUP.get((rent_kind or "").split("·")[0]) or nearest_group(150)
+    if group is None:
+        return None, []
     # 150m 안은 시설 목록이 거의 같아 점수도 같다 → 추천 의미가 없다
-    homes = [p for p in homes if p["distance"] >= 150 and (group is None or p["group"] == group)]
+    homes = [p for p in homes if p["distance"] >= 150 and p["group"] == group]
     # ponytail: 거리순으로 고르게 n곳만 채점한다 (한 곳당 카카오 호출 수십 번). 더 넓히려면 결과 캐시부터.
     return group, homes[::max(1, len(homes) // n)][:n]
 
@@ -232,6 +249,7 @@ def get_all_facilities(lat: float, lng: float) -> dict:
         "pharmacy":    POOL.submit(search_nearby, lat, lng, "pharmacy", 1000),
         "gym":         POOL.submit(search_nearby_keyword, lat, lng, "gym", 1500),
         "police":      POOL.submit(search_nearby_keyword, lat, lng, "police", 1500),
+        "restaurant_500": POOL.submit(count_nearby, lat, lng, "restaurant", 500),  # 식생활 만점 기준(50곳)이 45건보다 커서
     }
     return {k: f.result() for k, f in jobs.items()}  # FetchError는 그대로 위로 올라간다
 

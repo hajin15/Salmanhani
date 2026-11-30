@@ -314,7 +314,9 @@ def compare():
     Body: { addresses: ["...", "..."], weights: {...} }
     """
     data = request.get_json(force=True)
-    addresses = [a.strip() for a in data.get("addresses", [])[:5] if isinstance(a, str) and a.strip()]  # 최대 5개
+    raw = data.get("addresses")
+    raw = raw if isinstance(raw, list) else []  # 문자열이 오면 글자 하나하나가 주소가 됐다
+    addresses = [a.strip() for a in raw[:5] if isinstance(a, str) and a.strip()]  # 최대 5개
     weights = data.get("weights") or None
 
     if not addresses:
@@ -373,8 +375,10 @@ def recommend():
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         scored = [s for s in ex.map(score, homes) if s]
-    better = sorted((s for s in scored if s["total"] > base), key=lambda s: -s["total"])[:4]
-    return jsonify({"group": group, "results": better})
+    ranked = sorted(scored, key=lambda s: -s["total"])
+    better = [s for s in ranked if s["total"] > base][:4]
+    # 이미 최상위(강남 97점 등)면 더 높은 곳이 없다 → 빈 칸 대신 주변에서 점수가 가장 높은 곳을 보여준다
+    return jsonify({"group": group, "better": bool(better), "results": better or ranked[:4]})
 
 
 # ─── 내부 헬퍼 ──────────────────────────────────────────────────────
@@ -402,7 +406,8 @@ def _facilities_summary(facilities: dict) -> dict:
         "subway":      closest_name(facilities.get("subway", [])),
         "bus":         len(facilities.get("bus", [])),
         "convenience": closest_name(facilities.get("convenience", [])),
-        "restaurant":  len([r for r in facilities.get("restaurant", []) if r["distance"] <= 500]),
+        "restaurant":  facilities.get("restaurant_500")
+                       or len([r for r in facilities.get("restaurant", []) if r["distance"] <= 500]),
         "hospital":    closest_name(facilities.get("hospital", [])),
         "gym":         closest_name(facilities.get("gym", [])),
         "police":      closest_name(facilities.get("police", [])),
