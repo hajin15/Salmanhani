@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Block, Hint, color, mobile } from '../styles.jsx';
+import { Block, Hint, color, mobile, radius } from '../styles.jsx';
 import { api, dur } from '../lib.js';
 import CategoryChart from './CategoryChart.jsx';
 import KakaoMap from './KakaoMap.jsx';
@@ -236,51 +236,63 @@ const Fav = styled.button`
   border: none;
   padding: 0;
   cursor: pointer;
-  color: ${color.plate};
+  color: ${color.point};
+  font-weight: 700;
   &:disabled { opacity: 0.5; }
 `;
 
+// 분석한 주소: 노란 알약
 const Plate = styled.div`
   display: inline-block;
   max-width: 100%;
   background: ${color.plate};
-  color: #fff;
-  border-radius: 6px;
-  padding: 4px;
+  color: ${color.ink};
+  border-radius: ${radius.box};
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
-  span {
-    display: block;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    border-radius: 3px;
-    padding: 8px 14px;
-  }
-  small { display: block; font-size: 12px; font-weight: 400; opacity: 0.8; }
+  span { display: block; padding: 10px 16px; }
+  small { display: block; font-size: 12px; font-weight: 500; opacity: 0.7; }
 `;
 
+// 종합 점수 카드: 노란 원 + 등급·한줄평
 const Hero = styled.section`
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 24px;
-  margin-top: 28px;
-  > div:last-child { padding-bottom: 4px; }
-  ${mobile} { flex-direction: column; align-items: flex-start; gap: 10px; }
+  margin-top: 16px;
+  padding: 24px 20px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
+  ${mobile} { gap: 16px; padding: 20px 16px; }
 `;
 
 const Score = styled.div`
-  font-size: 88px;
-  font-weight: 700;
-  line-height: 0.9;
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: ${color.plate};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  small { font-size: 20px; font-weight: 500; letter-spacing: 0; color: ${color.ink2}; margin-left: 4px; }
-  ${mobile} { font-size: 72px; }
+  small { font-size: 14px; font-weight: 500; letter-spacing: 0; opacity: 0.7; margin-top: 4px; }
+  ${mobile} { width: 112px; height: 112px; font-size: 44px; }
 `;
 
 const Grade = styled.div`
-  font-size: 18px;
+  display: inline-block;
+  font-size: 15px;
   font-weight: 700;
+  background: ${color.soft};
+  border-radius: ${radius.pill};
+  padding: 3px 12px;
 `;
 
 const Comment = styled.p`
@@ -302,17 +314,17 @@ const Homes = styled.ul`
     text-align: left;
     font: inherit;
     color: inherit;
-    background: none;
-    border: 1px solid ${color.rule};
-    border-radius: 4px;
-    padding: 12px 14px;
+    background: ${color.field};
+    border: 1.5px solid transparent;
+    border-radius: ${radius.box};
+    padding: 14px 16px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    &:hover, &:focus-visible { border-color: ${color.plate}; }
+    &:hover, &:focus-visible { border-color: ${color.plate}; background: ${color.soft}; }
   }
-  b { font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  b { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
   b small { font-size: 13px; font-weight: 500; color: ${color.ink2}; margin-left: 2px; }
   span { font-weight: 700; }
   > li > button > small { color: ${color.ink2}; font-size: 13px; }
@@ -327,6 +339,7 @@ const Facilities = styled.dl`
     border-bottom: 1px solid ${color.rule};
     font-size: 15px;
   }
+  > div:last-child { border-bottom: none; padding-bottom: 0; }
   dt { color: ${color.ink2}; flex-shrink: 0; }
-  dd { text-align: right; }
+  dd { text-align: right; font-weight: 600; }
 `;

@@ -24,9 +24,9 @@ export default function CategoryChart({ categories }) {
         labels: cats.map((c) => c.label),
         datasets: [{
           data: values,
-          backgroundColor: color.ink,
-          borderRadius: 3,
-          barThickness: 6,
+          backgroundColor: color.plate,
+          borderRadius: 6,
+          barThickness: 12,
         }],
       },
       options: {

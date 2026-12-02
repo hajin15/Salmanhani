@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
-import { Button, Err, LinkButton, Small, TextInput, color } from '../styles.jsx';
+import { Button, Err, LinkButton, Small, TextInput, color, radius } from '../styles.jsx';
 import { DEFAULT_WEIGHTS, api } from '../lib.js';
 import { WeightSliders } from './SearchSection.jsx';
 
@@ -190,7 +190,7 @@ const Form = styled.form`
   flex-direction: column;
   gap: 10px;
   margin-top: 8px;
-  input { width: 100%; }
+  input { width: 100%; background: ${color.paper}; }  /* 회색 바탕 위라 입력창은 흰색 */
   h2 { font-size: 15px; font-weight: 700; margin-top: 28px; }
 `;
 
@@ -205,8 +205,8 @@ const Back = styled(LinkButton)`
 const Stats = styled.div`
   display: flex;
   margin: 24px 0 8px;
-  border: 1px solid ${color.rule};
-  border-radius: 6px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
   button {
     flex: 1;
     display: flex;
@@ -222,17 +222,20 @@ const Stats = styled.div`
     cursor: pointer;
   }
   button + button { border-left: 1px solid ${color.rule}; }
-  strong { font-size: 22px; color: ${color.ink}; font-variant-numeric: tabular-nums; }
+  strong { font-size: 24px; font-weight: 800; color: ${color.ink}; font-variant-numeric: tabular-nums; }
 `;
 
 // 앱 설정 화면처럼 한 줄씩 누르는 메뉴
 const Menu = styled.ul`
   list-style: none;
-  margin-top: 24px;
-  border-top: 1px solid ${color.rule};
+  margin-top: 16px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
+  padding: 0 20px;
+  li:last-child button { border-bottom: none; }
   button {
     width: 100%;
-    min-height: 54px;
+    min-height: 56px;
     display: flex;
     align-items: center;
     justify-content: space-between;

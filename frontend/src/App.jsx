@@ -152,7 +152,7 @@ const Header = styled.header`
   display: flex;
   align-items: baseline;
   gap: 12px;
-  a { font-size: 18px; font-weight: 700; color: ${color.ink}; text-decoration: none; }
+  a { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: ${color.ink}; text-decoration: none; }
   span { font-size: 13px; color: ${color.ink2}; }
 `;
 
@@ -168,7 +168,7 @@ const enter = keyframes`from { opacity: 0; transform: translateY(8px); }`;
 const Screen = styled.div`
   animation: ${enter} 0.25s ease-out;
   @media (prefers-reduced-motion: reduce) { animation: none; }
-  > * > h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  > * > h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
   > section:first-of-type { margin-top: 0; }  /* 비교 탭은 화면 맨 위에서 시작 */
 `;
 
@@ -181,6 +181,7 @@ const TabBar = styled.nav`
   justify-content: center;
   background: ${color.paper};
   border-top: 1px solid ${color.rule};
+  box-shadow: 0 -4px 16px rgba(25, 31, 40, 0.04);
   padding-bottom: env(safe-area-inset-bottom);  /* 아이폰 홈 막대 */
   z-index: 10;
   button {
@@ -202,13 +203,14 @@ const TabBar = styled.nav`
   }
   button[aria-current='page'] { color: ${color.ink}; font-weight: 700; }
   svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-  button[aria-current='page'] svg { stroke-width: 2.2; }
+  button[aria-current='page'] svg { stroke-width: 2; fill: ${color.plate}; }  /* 선택된 탭은 노랗게 채운다 */
 `;
 
 const ErrorBox = styled.div`
   color: ${color.alert};
-  border-left: 3px solid ${color.alert};
-  padding: 4px 0 4px 12px;
+  background: #FEF3F2;
+  border-radius: 14px;
+  padding: 12px 16px;
   margin-bottom: 24px;
   font-size: 15px;
 `;

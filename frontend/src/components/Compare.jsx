@@ -79,7 +79,7 @@ export default function Compare({ firstAddress, weights }) {
           + 집 추가 ({entries.length}/{MAX})
         </LinkButton>
       )}
-      <Button secondary onClick={compare} disabled={busy} style={{ marginTop: 10, display: 'block' }}>
+      <Button onClick={compare} disabled={busy} style={{ marginTop: 10, display: 'block' }}>
         {busy ? '비교 중...' : '비교하기'}
       </Button>
 
@@ -196,7 +196,8 @@ const TableWrap = styled.div`
     white-space: nowrap;
   }
   thead th { white-space: nowrap; }
-  thead th { font-weight: 500; border-bottom: 2px solid ${color.ink}; }
+  thead th { font-weight: 700; color: ${color.ink2}; }
+  tr:last-child td { border-bottom: none; }
   .error { color: ${color.alert}; }
-  .best { color: ${color.plate}; font-weight: 700; }
+  .best { color: ${color.ink}; font-weight: 800; background: ${color.soft}; }  /* 항목별 1등 칸 */
 `;

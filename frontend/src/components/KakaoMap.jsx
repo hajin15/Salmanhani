@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
-import { color } from '../styles.jsx';
+import { color, radius } from '../styles.jsx';
 
 const PIN_LABELS = {
   subway: '지하철', bus: '버스', convenience: '편의점', mart: '마트', restaurant: '음식점',
@@ -84,15 +84,16 @@ const Box = styled.div`
   width: 100%;
   height: 360px;
   margin-top: 14px;
-  border-radius: 4px;
+  border-radius: ${radius.box};
   overflow: hidden;
   background: ${color.field};
   .map-pin {
     background: ${color.paper};
     color: ${color.ink};
-    border: 1px solid ${color.ink};
-    border-radius: 3px;
-    padding: 2px 7px;
+    border: 1px solid ${color.rule};
+    border-radius: ${radius.pill};
+    padding: 3px 9px;
+    box-shadow: 0 1px 4px rgba(25, 31, 40, 0.12);
     font-size: 12px;
     white-space: nowrap;
   }
@@ -100,11 +101,11 @@ const Box = styled.div`
   .map-here {
     position: relative;
     background: ${color.plate};
-    color: #fff;
+    color: ${color.ink};
     font-size: 14px;
     font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 4px;
+    padding: 6px 12px;
+    border-radius: 10px;
     white-space: nowrap;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   }
@@ -118,5 +119,5 @@ const Box = styled.div`
     border-bottom: 0;
     border-top-color: ${color.plate};
   }
-  .map-home { border: 2px solid ${color.plate}; color: ${color.plate}; font-weight: 700; }
+  .map-home { border: 2px solid ${color.plate}; background: ${color.soft}; color: ${color.ink}; font-weight: 700; }
 `;
