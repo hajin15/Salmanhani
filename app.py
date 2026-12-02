@@ -51,6 +51,7 @@ KAKAO_API_KEY = os.getenv("KAKAO_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 FETCH_FAIL_MSG = "주변 시설 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+GEO_FAIL_MSG = "주소 검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요."
 
 
 @app.route("/")
@@ -261,7 +262,11 @@ def analyze():
     weights = data.get("weights") or None
 
     # 1. 주소 → 좌표
-    coords = kakao.get_coords(address)
+    try:
+        coords = kakao.get_coords(address)
+    except kakao.FetchError as e:
+        app.logger.warning("주소 검색 실패 (카카오 키 확인): %s", e)
+        return jsonify({"error": GEO_FAIL_MSG}), 503
     if not coords:
         return jsonify({"error": "주소를 찾을 수 없어요. 더 구체적으로 입력해주세요."}), 404
 
@@ -325,7 +330,11 @@ def compare():
         return jsonify({"error": "주소를 입력해주세요."}), 400
 
     def one(addr):
-        coords = kakao.get_coords(addr)
+        try:
+            coords = kakao.get_coords(addr)
+        except kakao.FetchError as e:
+            app.logger.warning("주소 검색 실패 (카카오 키 확인): %s", e)
+            return {"address": addr, "error": GEO_FAIL_MSG}
         if not coords:
             return {"address": addr, "error": "주소를 찾을 수 없어요."}
         try:

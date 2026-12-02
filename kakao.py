@@ -58,50 +58,43 @@ def get_coords(address: str) -> dict | None:
     if not KAKAO_API_KEY:
         return _mock_coords(address)
 
-    url = "https://dapi.kakao.com/v2/local/search/address.json"
-    try:
-        res = requests.get(url, headers=HEADERS, params={"query": address}, timeout=5)
-        data = res.json()
-        docs = data.get("documents", [])
-        if not docs:
-            # 주소 검색 실패 시 키워드 검색으로 재시도
-            return _keyword_search_coords(address)
-        d = docs[0]
-        # road_address/address는 키가 있어도 값이 null로 온다(동 단위 주소 등).
-        # .get(k, {}) 는 키가 없을 때만 {}를 주므로 null이면 터진다 → (x or {}) 로 받는다.
-        road = d.get("road_address") or {}
-        jibun = d.get("address") or {}
-        return {
-            "lat": float(d["y"]),
-            "lng": float(d["x"]),
-            "road_address": road.get("address_name", address),
-            "jibun_address": jibun.get("address_name", address),
-            # 전월세 실거래 매칭용 (rent.py): 법정동코드 앞 5자리 = 시군구, 법정동 이름, 지번 본번·부번
-            "b_code": jibun.get("b_code"),
-            "dong": jibun.get("region_3depth_name"),
-            "main_no": jibun.get("main_address_no"),
-            "sub_no": jibun.get("sub_address_no"),
-        }
-    except Exception:
-        return None
+    # 키가 틀리거나(401) 카카오맵 서비스가 꺼져 있으면(403) FetchError로 올린다.
+    # 예전엔 여기서 예외를 삼켜 None → "주소를 찾을 수 없어요"로 보여서 원인을 못 찾았다.
+    data = fetch_json("https://dapi.kakao.com/v2/local/search/address.json", {"query": address}, HEADERS)
+    docs = data.get("documents", [])
+    if not docs:
+        # 주소 검색 실패 시 키워드 검색으로 재시도
+        return _keyword_search_coords(address)
+    d = docs[0]
+    # road_address/address는 키가 있어도 값이 null로 온다(동 단위 주소 등).
+    # .get(k, {}) 는 키가 없을 때만 {}를 주므로 null이면 터진다 → (x or {}) 로 받는다.
+    road = d.get("road_address") or {}
+    jibun = d.get("address") or {}
+    return {
+        "lat": float(d["y"]),
+        "lng": float(d["x"]),
+        "road_address": road.get("address_name", address),
+        "jibun_address": jibun.get("address_name", address),
+        # 전월세 실거래 매칭용 (rent.py): 법정동코드 앞 5자리 = 시군구, 법정동 이름, 지번 본번·부번
+        "b_code": jibun.get("b_code"),
+        "dong": jibun.get("region_3depth_name"),
+        "main_no": jibun.get("main_address_no"),
+        "sub_no": jibun.get("sub_address_no"),
+    }
 
 
 def _keyword_search_coords(address: str) -> dict | None:
-    url = "https://dapi.kakao.com/v2/local/search/keyword.json"
-    try:
-        res = requests.get(url, headers=HEADERS, params={"query": address}, timeout=5)
-        docs = res.json().get("documents", [])
-        if not docs:
-            return None
-        d = docs[0]
-        return {
-            "lat": float(d["y"]),
-            "lng": float(d["x"]),
-            "road_address": d.get("road_address_name", address),
-            "jibun_address": d.get("address_name", address),
-        }
-    except Exception:
+    data = fetch_json("https://dapi.kakao.com/v2/local/search/keyword.json", {"query": address}, HEADERS)
+    docs = data.get("documents", [])
+    if not docs:
         return None
+    d = docs[0]
+    return {
+        "lat": float(d["y"]),
+        "lng": float(d["x"]),
+        "road_address": d.get("road_address_name", address),
+        "jibun_address": d.get("address_name", address),
+    }
 
 
 class FetchError(Exception):
@@ -116,8 +109,10 @@ def fetch_json(url: str, params: dict, headers: dict | None = None) -> dict:
             res = SESSION.get(url, headers=headers, params=params, timeout=5)
             res.raise_for_status()
             return res.json()
-        except (requests.RequestException, ValueError) as e:
-            err = e
+        except (requests.RequestException, ValueError) as e:  # 한글 키는 UnicodeEncodeError(ValueError)
+            # 카카오는 403 본문에 이유를 적어준다 (예: "disabled OPEN_MAP_AND_LOCAL service")
+            body = e.response.text[:200] if getattr(e, "response", None) is not None else ""
+            err = f"{e} {body}"
     raise FetchError(f"{url} 호출 실패: {err}")
 
 
