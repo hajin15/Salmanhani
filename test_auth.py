@@ -199,7 +199,14 @@ def test_me_weights():
     assert c.get("/api/me").json["stats"] == {"saved": 2, "favorite": 1, "checked": 1}
 
 
+def test_demo_account():
+    c = client()
+    assert c.post("/api/login", json={"email": "00", "password": "11"}).status_code == 200
+    assert c.get("/api/me").json["email"] == "00"
+
+
 if __name__ == "__main__":
+    test_demo_account()
     test_me_weights()
     test_account()
     test_history()

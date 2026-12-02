@@ -44,6 +44,8 @@ if not os.getenv("SECRET_KEY"):
 # 다른 사이트에서 보낸 요청에는 로그인 쿠키를 싣지 않는다 (CSRF 완화)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 db.init()
+# 시연용 테스트 계정 00 / 11. 무료 배포는 재시작 때 DB가 비므로 켤 때마다 넣는다 (이미 있으면 그냥 넘어감).
+db.create_user("00", generate_password_hash("11"))
 
 kakao.POOL.submit(cctv._grid)  # CCTV CSV(38만 행)를 첫 검색 전에 미리 읽어 둔다
 
