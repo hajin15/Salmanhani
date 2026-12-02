@@ -81,6 +81,7 @@ export function WeightSliders({ id, weights, onChange }) {
             id={`${id}-w-${key}`}
             min="5" max="50" step="5"
             value={weights[key]}
+            style={{ '--p': `${((weights[key] - 5) / 45) * 100}%` }}
             onChange={(e) => onChange({ ...weights, [key]: Number(e.target.value) })}
           />
         </div>

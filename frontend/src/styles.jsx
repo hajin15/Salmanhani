@@ -35,7 +35,20 @@ export function GlobalStyle() {
           word-break: keep-all;            /* 한국어는 어절 단위로 줄바꿈 */
         }
         :focus-visible { outline: 2px solid ${color.ink}; outline-offset: 2px; }
-        input[type='range'] { width: 100%; accent-color: ${color.plate}; }
+        /* 기본 슬라이더는 밝은 accent면 남은 트랙을 검게 그려서 직접 그린다. 채운 비율은 --p로 받는다 */
+        input[type='range'] {
+          -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; cursor: pointer;
+          background: linear-gradient(to right, ${color.plate} var(--p, 0%), ${color.rule} var(--p, 0%));
+        }
+        input[type='range']::-webkit-slider-thumb {
+          -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+          background: ${color.plate}; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+        input[type='range']::-moz-range-thumb {
+          width: 20px; height: 20px; border-radius: 50%;
+          background: ${color.plate}; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+        input[type='range']:focus-visible { outline: 2px solid ${color.ink}; outline-offset: 6px; }
       `}
     />
   );
