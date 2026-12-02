@@ -12,10 +12,10 @@ export const CATEGORY_LABELS = {
 export const DEFAULT_WEIGHTS = {
   transit:     20,
   convenience: 20,
-  food:        15,
-  medical:     15,
-  leisure:     15,
-  safety:      15,
+  food:        20,
+  medical:     20,
+  leisure:     20,
+  safety:      20,
 };
 
 // 움직임을 줄여 달라는 설정이면 GSAP 애니메이션 시간을 0으로

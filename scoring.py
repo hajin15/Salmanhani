@@ -8,14 +8,14 @@
 import math
 
 
-# 기본 카테고리 가중치 (합 = 100)
+# 기본 카테고리 가중치 (모두 같게 시작, 계산 때 합 100으로 정규화)
 DEFAULT_WEIGHTS = {
     "transit":      20,  # 교통
     "convenience":  20,  # 편의시설
-    "food":         15,  # 식생활
-    "medical":      15,  # 의료
-    "leisure":      15,  # 여가·운동
-    "safety":       15,  # 야간 안전
+    "food":         20,  # 식생활
+    "medical":      20,  # 의료
+    "leisure":      20,  # 여가·운동
+    "safety":       20,  # 야간 안전
 }
 
 CATEGORY_LABELS = {
