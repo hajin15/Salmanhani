@@ -28,7 +28,7 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
   return (
     <Wrap>
       <h1>자취할 집, 주소부터 넣어 보세요</h1>
-      <Lead>지하철, 버스, 편의점, 병원까지 걸어서 얼마나 걸리는지 보고 100점 만점으로 매겨요.</Lead>
+      <Lead>살아 보기 전에, 이 동네가 살 만한지 점수로 먼저 확인해 보세요.</Lead>
 
       <SearchRow>
         <TextInput
@@ -46,9 +46,11 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
       {recent.length > 0 && (
         <Recent aria-labelledby="recent-title">
           <h2 id="recent-title">최근 검색어</h2>
-          {recent.map((a) => (
-            <LinkButton key={a} type="button" onClick={() => search(a)} disabled={loading}>{a}</LinkButton>
-          ))}
+          <div>
+            {recent.map((a) => (
+              <LinkButton key={a} type="button" onClick={() => search(a)} disabled={loading}>{a}</LinkButton>
+            ))}
+          </div>
         </Recent>
       )}
 
@@ -130,13 +132,27 @@ const Recent = styled.div`
   font-size: 13px;
   /* && = 카드(Block)의 h2 18px보다 우선 */
   && h2 { flex-basis: 100%; font-size: 13px; font-weight: 600; letter-spacing: 0; color: ${color.ink2}; }
+  /* 칩은 최대 두 줄까지만: 칩 높이 32px × 2 + 간격 6px. 넘치는 칩은 숨긴다
+     (위아래 3px 여유는 포커스 테두리가 잘리지 않게) */
+  > div {
+    flex-basis: calc(100% + 6px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: calc(32px * 2 + 6px + 6px);
+    margin: -3px;
+    padding: 3px;
+    overflow: hidden;
+  }
   button {
+    height: 32px;
+    line-height: 30px;
     color: ${color.ink};
     text-decoration: none;
     background: ${color.paper};
     border: 1px solid ${color.rule};
     border-radius: ${radius.pill};
-    padding: 5px 11px;
+    padding: 0 11px;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

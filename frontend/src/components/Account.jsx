@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { Button, Err, LinkButton, Small, TextInput, color, radius } from '../styles.jsx';
 import { DEFAULT_WEIGHTS, api } from '../lib.js';
+import ScoreGuide from './ScoreGuide.jsx';
 import { WeightSliders } from './SearchSection.jsx';
 
 // MY 탭. 비로그인이면 로그인·회원가입.
-// 로그인이면 첫 화면(요약·메뉴) → #my/weights 기본 중요도, #my/account 계정 관리
+// 로그인이면 첫 화면(요약·메뉴) → #my/weights 기본 중요도, #my/account 계정 관리. #my/about 앱 정보는 로그인 없이도
 export default function Account({ user, sub, active, go, onLogin, onLogout, onWeightsSaved }) {
-  if (!user) return <AuthForm onDone={onLogin} />;
+  if (sub === 'about') return <About go={go} />;
+  if (!user) return <AuthForm onDone={onLogin} go={go} />;
   if (sub === 'weights') return <MyWeights go={go} onSaved={onWeightsSaved} />;
   if (sub === 'account') return <AccountManage go={go} onLogout={onLogout} />;
   return <MyHome user={user} active={active} go={go} onLogout={onLogout} />;
@@ -37,8 +39,8 @@ function MyHome({ user, active, go, onLogout }) {
       {me && <Small>{me.created_at.slice(0, 10).replaceAll('-', '.')} 가입</Small>}
 
       <Stats>
-        {[['저장한 집', 'saved'], ['즐겨찾기', 'favorite'], ['체크 완료', 'checked']].map(([label, key]) => (
-          <button key={key} onClick={() => go('saved')}>
+        {[['분석한 집', 'saved'], ['즐겨찾기', 'favorite'], ['체크한 집', 'checked']].map(([label, key]) => (
+          <button key={key} onClick={() => go(key === 'favorite' ? 'saved/fav' : 'saved')}>
             <strong>{me ? me.stats[key] : '–'}</strong>
             {label}
           </button>
@@ -49,6 +51,7 @@ function MyHome({ user, active, go, onLogout }) {
         <li><button onClick={() => go('my/weights')}>내 기본 중요도 설정<span aria-hidden="true">›</span></button></li>
       </Menu>
       <Menu>
+        <li><button onClick={() => go('my/about')}>앱 정보<span aria-hidden="true">›</span></button></li>
         <li><button onClick={() => go('my/account')}>계정 관리<span aria-hidden="true">›</span></button></li>
         <li><button onClick={() => openDialog(dlg)}>로그아웃</button></li>
       </Menu>
@@ -104,7 +107,38 @@ function AccountManage({ go, onLogout }) {
   );
 }
 
-function AuthForm({ onDone }) {
+// 데이터 출처: 백엔드에서 실제로 부르는 것만 (kakao.py, bus.py, cctv.py, rent.py)
+const SOURCES = [
+  ['주소·주변 시설', '카카오 로컬 API'],
+  ['지도', '카카오맵'],
+  ['버스정류장', '서울시 버스정보시스템, 국토교통부 TAGO'],
+  ['CCTV', '공공데이터포털 전국CCTV표준데이터'],
+  ['전월세 실거래', '국토교통부 실거래가 공개'],
+  ['건물 종류', '국토교통부 건축물대장'],
+];
+
+function About({ go }) {
+  return (
+    <div>
+      <Back onClick={() => go('my')}>‹ MY</Back>
+      <h1>앱 정보</h1>
+      <Small>살만하니는 자취할 집 주변의 생활 인프라를 찾아 100점 만점 점수로 알려 줘요.</Small>
+
+      <ScoreGuide />
+
+      <Sources>
+        <h2>데이터 출처</h2>
+        <dl>
+          {SOURCES.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </Sources>
+    </div>
+  );
+}
+
+function AuthForm({ onDone, go }) {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -137,6 +171,9 @@ function AuthForm({ onDone }) {
           {isLogin ? '회원가입' : '로그인'}
         </LinkButton>
       </Small>
+      <Menu>
+        <li><button type="button" onClick={() => go('my/about')}>앱 정보<span aria-hidden="true">›</span></button></li>
+      </Menu>
     </Form>
   );
 }
@@ -228,6 +265,18 @@ const Form = styled.form`
   margin-top: 8px;
   input { width: 100%; background: ${color.paper}; }  /* 회색 바탕 위라 입력창은 흰색 */
   h2 { font-size: 15px; font-weight: 700; margin-top: 28px; }
+`;
+
+const Sources = styled.section`
+  margin-top: 16px;
+  padding: 18px 20px 8px;
+  background: ${color.paper};
+  border-radius: ${radius.card};
+  && h2 { font-size: 15px; font-weight: 700; }
+  dl > div { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid ${color.rule}; font-size: 14px; }
+  dl > div:last-child { border-bottom: none; }
+  dt { flex: none; width: 7em; color: ${color.ink2}; }
+  dd { color: ${color.ink}; }
 `;
 
 const Back = styled(LinkButton)`
