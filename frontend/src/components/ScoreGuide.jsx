@@ -53,11 +53,13 @@ const How = styled.details`
     &::-webkit-details-marker { display: none; }
     &::after { content: '›'; font-size: 20px; color: ${color.ink2}; transition: transform 0.2s; }
   }
+  /* 아래 여백은 카드 안쪽에 — 회색 박스의 margin-bottom은 카드 밖으로 빠져서 박스가 카드 끝에 붙었다 */
+  &[open] { padding-bottom: 20px; }
   &[open] summary::after { transform: rotate(90deg); }
   ol { padding-left: 18px; line-height: 1.6; }
   dl { margin-top: 14px; }
   dl > div { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid ${color.rule}; }
   dt { flex: none; width: 4.5em; font-weight: 700; color: ${color.ink}; }
-  > p { margin: 12px 0 20px; padding: 12px 14px; border-radius: 12px; background: ${color.field}; line-height: 1.6; }
+  > p { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: ${color.field}; line-height: 1.6; }
   @media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
 `;
