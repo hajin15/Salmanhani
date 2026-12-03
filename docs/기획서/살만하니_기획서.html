@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>살만하니? 기획서</title>
+<!-- PDF 만들기: Chrome으로 열어 인쇄 → PDF 저장 (또는 chrome --headless --print-to-pdf) -->
+<link rel="stylesheet" href="../../frontend/node_modules/pretendard/dist/web/static/pretendard.css">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --navy: #0F2A30;
+    --teal: #00838F;
+    --tint: #F2F8FA;
+    --line: #C9E3E8;
+    --ink: #1B2A2E;
+    --ink2: #55666B;
+    --mute: #9AA9AD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Pretendard, 'Malgun Gothic', sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.6;
+    word-break: keep-all;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 18mm 16mm;
+    break-after: page;
+  }
+  .page:last-child { break-after: auto; }
+
+  /* 표지 */
+  .cover { background: #fff; padding: 10mm; }
+  .cover .inner {
+    background: var(--navy);
+    color: #fff;
+    min-height: 277mm;
+    padding: 0 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-size: 10pt;
+    width: 100%;
+  }
+  .cover h1 { font-size: 44pt; font-weight: 500; margin-top: 14mm; letter-spacing: -0.02em; }
+  .cover .sub { font-size: 15pt; color: #9FD3DA; margin-top: 4mm; }
+  .cover .desc { font-size: 11.5pt; color: #E3EEF0; margin-top: 14mm; line-height: 1.8; }
+  .cover .meta { font-size: 10pt; color: #9FC4CA; margin-top: 14mm; display: flex; gap: 10mm; }
+
+  /* 섹션 머리 */
+  .eyebrow { font-size: 9.5pt; letter-spacing: 0.3em; color: var(--teal); }
+  h2 {
+    font-size: 22pt;
+    font-weight: 500;
+    margin-top: 2mm;
+    padding-bottom: 5mm;
+    border-bottom: 2px solid var(--teal);
+    margin-bottom: 7mm;
+  }
+  h3 { font-size: 12pt; font-weight: 700; margin: 7mm 0 3mm; }
+  h2 + h3 { margin-top: 0; }
+  p.lead { color: var(--ink2); margin-bottom: 5mm; }
+
+  /* 카드 */
+  .grid { display: grid; gap: 4mm; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g4 { grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .card {
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4.5mm 5mm;
+    break-inside: avoid;
+  }
+  .card .k { font-size: 9pt; color: var(--teal); margin-bottom: 1mm; }
+  .card b { display: block; font-size: 11.5pt; margin-bottom: 1mm; }
+  .card p, .card li { font-size: 9.5pt; color: var(--ink2); }
+  .card ul { padding-left: 4mm; }
+  .center { text-align: center; }
+  .center .ico { font-size: 22pt; line-height: 1.2; margin-bottom: 2mm; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 2mm; }
+  .chip {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--teal);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 9.5pt;
+  }
+
+  /* 흐름 */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .flow .card { position: relative; }
+  .flow .n { font-size: 16pt; color: var(--teal); line-height: 1.2; }
+
+  /* 기능 목록 */
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .feat {
+    display: grid;
+    grid-template-columns: 11mm 1fr;
+    gap: 2mm;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4mm 5mm;
+    break-inside: avoid;
+  }
+  .feat .n { font-size: 15pt; color: var(--teal); line-height: 1.3; }
+  .feat b { font-size: 11.5pt; }
+  .feat p { font-size: 9.5pt; color: var(--ink2); margin-top: 1mm; }
+  .new {
+    display: inline-block;
+    font-size: 8pt;
+    color: #fff;
+    background: var(--teal);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-left: 2mm;
+    vertical-align: 2px;
+  }
+
+  /* 표 */
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; break-inside: auto; }
+  thead th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 500;
+    text-align: left;
+    padding: 3mm 3.5mm;
+  }
+  td { padding: 2.2mm 3.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--tint); }
+  tr { break-inside: avoid; }
+  .tag {
+    display: inline-block;
+    background: #FFF3E0;
+    border: 1px solid #FFCC80;
+    color: #E65100;
+    border-radius: 5px;
+    padding: 0 6px;
+    margin: 0 1mm 1mm 0;
+    font-size: 9pt;
+  }
+  .vs td, .vs th { text-align: center; }
+  .vs td:first-child, .vs th:first-child { text-align: left; }
+  .vs .us { background: #E3F4F6 !important; color: var(--teal); font-weight: 700; }
+  .vs thead .us { background: #E3F4F6; color: var(--teal); }
+  .no { color: var(--mute); }
+  .w { white-space: nowrap; }
+  .note { font-size: 9pt; color: var(--ink2); margin-top: 3mm; }
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="page cover">
+  <div class="inner">
+    <div><span class="pill">Web Application · 2025</span></div>
+    <h1>살만하니?</h1>
+    <div class="sub">자취방 생활 인프라 점수 서비스</div>
+    <div class="desc">
+      주소나 건물 이름 하나면 교통·편의시설·식생활·의료·여가·야간 안전을<br>
+      100점 만점 점수로 확인하고, 후보 집끼리 나란히 비교할 수 있는<br>
+      자취 인프라 분석 플랫폼
+    </div>
+    <div class="meta"><span>팀 살만하니</span><span>한밭대학교</span><span>2025 웹 개발 팀 프로젝트</span></div>
+  </div>
+</section>
+
+<!-- 01 서비스 개요 -->
+<section class="page">
+  <div class="eyebrow">SECTION 01</div>
+  <h2>서비스 개요</h2>
+
+  <h3>자취방 고르기, 왜 어려울까?</h3>
+  <div class="grid g3">
+    <div class="card center"><div class="ico">🔍</div><b>정보 분산</b><p>지하철, 편의점, 병원을 지도에서 하나씩 따로 찾아봐야 해요.</p></div>
+    <div class="card center"><div class="ico">🤔</div><b>비교 불가</b><p>후보 집 여러 곳을 같은 기준으로 나란히 볼 방법이 없어요.</p></div>
+    <div class="card center"><div class="ico">📊</div><b>기준 없음</b><p>"살기 괜찮은 곳"을 판단할 객관적인 점수나 등급이 없어요.</p></div>
+  </div>
+
+  <h3>살만하니는 이렇게 해결해요</h3>
+  <div class="flow">
+    <div class="card"><div class="n">1</div><b>주소·건물 입력</b><p>주소나 아파트·빌라 이름을 치면 자동완성으로 골라요.</p></div>
+    <div class="card"><div class="n">2</div><b>주변 시설 조회</b><p>카카오·버스·CCTV 데이터로 주변 시설을 실시간으로 찾아요.</p></div>
+    <div class="card"><div class="n">3</div><b>점수 계산</b><p>6개 항목을 거리·개수로 채점하고 내 중요도를 반영해요.</p></div>
+    <div class="card"><div class="n">4</div><b>결과·비교</b><p>100점 점수, 등급, 동네 뱃지, 지도, 비교 대결로 보여 줘요.</p></div>
+  </div>
+
+  <h3>분석 항목 (6개)</h3>
+  <div class="grid g3">
+    <div class="card"><div class="k">🚇 교통</div><div class="chips"><span class="chip">지하철역</span><span class="chip">버스정류장</span></div></div>
+    <div class="card"><div class="k">🏪 편의시설</div><div class="chips"><span class="chip">편의점</span><span class="chip">마트</span></div></div>
+    <div class="card"><div class="k">🍚 식생활</div><div class="chips"><span class="chip">음식점</span><span class="chip">카페</span></div></div>
+    <div class="card"><div class="k">🏥 의료</div><div class="chips"><span class="chip">병원</span><span class="chip">약국</span></div></div>
+    <div class="card"><div class="k">💪 여가·운동</div><div class="chips"><span class="chip">헬스장</span></div></div>
+    <div class="card"><div class="k">🌙 야간 안전</div><div class="chips"><span class="chip">CCTV</span><span class="chip">지구대·파출소</span><span class="chip">편의점</span></div></div>
+  </div>
+
+  <h3>대상과 플랫폼</h3>
+  <div class="grid g2">
+    <div class="card"><div class="k">대상</div><p>자취방을 찾는 대학생과 사회초년생. 매물 가격보다 "이 동네에서 살 만한가"가 궁금한 사람.</p></div>
+    <div class="card"><div class="k">플랫폼</div><p>PWA (Progressive Web App). 앱 스토어 없이 브라우저에서 바로 쓰고, 홈 화면에 추가할 수 있어요. 오프라인일 때는 마지막으로 본 화면을 보여 줘요.</p></div>
+  </div>
+</section>
+
+<!-- 02 점수 계산 엔진 -->
+<section class="page">
+  <div class="eyebrow">SECTION 02</div>
+  <h2>점수 계산 엔진</h2>
+  <p class="lead">항목마다 0~1점을 매긴 뒤 중요도(가중치)를 곱해 더해요. 중요도는 기본 모두 같고(각 20), 사용자가 항목별로 5~50 사이에서 조절하면 합이 항상 100이 되도록 자동으로 맞춰요.</p>
+
+  <table>
+    <thead><tr><th class="w">항목</th><th>보는 것</th><th>채점 방식</th></tr></thead>
+    <tbody>
+      <tr><td class="w">🚇 교통</td><td>가장 가까운 지하철역, 300m 안 버스정류장 수</td><td>지하철 거리 구간 점수(250m 이내 만점) + 정류장 1곳당 보너스(최대 0.15)</td></tr>
+      <tr><td class="w">🏪 편의시설</td><td>가장 가까운 편의점·마트, 300m 안 편의점 수</td><td>편의점 거리(최대 0.6) + 개수 보너스(최대 0.1) + 마트 거리(최대 0.3)</td></tr>
+      <tr><td class="w">🍚 식생활</td><td>500m 안 음식점·카페 수</td><td>음식점 수 구간 점수(50곳 이상 0.85) + 카페 1곳당 보너스(최대 0.15)</td></tr>
+      <tr><td class="w">🏥 의료</td><td>가장 가까운 병원·약국</td><td>병원 거리(최대 0.65) + 약국 거리(최대 0.35)</td></tr>
+      <tr><td class="w">💪 여가·운동</td><td>가장 가까운 헬스장</td><td>거리 구간 점수(200m 이내 만점)</td></tr>
+      <tr><td class="w">🌙 야간 안전</td><td>300m 안 CCTV 대수, 가장 가까운 지구대·파출소, 500m 안 편의점 수</td><td>CCTV 40% + 지구대 30% + 편의점 30%. 편의점은 밤에 불이 켜진 거리의 대리 지표</td></tr>
+    </tbody>
+  </table>
+
+  <h3>등급</h3>
+  <div class="grid g3">
+    <div class="card"><b>🏆 S · 90점 이상</b><p>최상급 입지</p></div>
+    <div class="card"><b>😊 A · 80~89점</b><p>생활하기 매우 좋은 곳</p></div>
+    <div class="card"><b>🙂 B · 70~79점</b><p>전반적으로 살기 괜찮은 곳</p></div>
+    <div class="card"><b>😐 C · 60~69점</b><p>몇 가지 불편함이 있을 수 있음</p></div>
+    <div class="card"><b>😕 D · 50~59점</b><p>생활 인프라가 다소 부족</p></div>
+    <div class="card"><b>😞 F · 50점 미만</b><p>인프라가 많이 부족한 위치</p></div>
+  </div>
+
+</section>
+
+<!-- 03 핵심 기능 -->
+<section class="page">
+  <div class="eyebrow">SECTION 03</div>
+  <h2>핵심 기능</h2>
+  <div class="feats">
+
+  <div class="feat"><div class="n">01</div><div><b>인프라 점수 분석</b>
+    <p>주소를 넣으면 6개 항목 점수와 100점 만점 종합 점수, S~F 등급을 보여 줘요. 점수가 0부터 차오르고 등급 도장이 찍히는 애니메이션(GSAP)과 항목별 막대 차트(Chart.js)로 한눈에 보여 줘요.</p></div></div>
+
+  <div class="feat"><div class="n">02</div><div><b>주소·건물 이름 자동완성</b><span class="new">NEW</span>
+    <p>주소로 쳐도, 아파트·빌라 이름으로 쳐도 후보 목록이 떠요. 각 후보는 건물 이름과 주소를 같이 보여 주고, 결과 화면과 비교 표에도 건물 이름이 나와요. 역·상가처럼 집이 아닌 건물은 이름을 붙이지 않아요(카카오 주거시설 분류 + 건축물대장).</p></div></div>
+
+  <div class="feat"><div class="n">03</div><div><b>동네 뱃지</b><span class="new">NEW</span>
+    <p>역세권·편세권·버스 많음·먹자골목·병세권·헬세권·밤길 안심 뱃지를 조건에 맞으면 자동으로 붙여 줘요. 점수 숫자만으로는 와닿지 않는 동네 특징을 한 단어로 보여 줘요.</p></div></div>
+
+  <div class="feat"><div class="n">04</div><div><b>방 비교 (최대 5곳)와 비교 대결</b><span class="new">NEW</span>
+    <p>후보 주소를 최대 5곳까지 동시에 분석해 항목별로 나란히 비교해요. 항목마다 1등에 왕관을 씌우고, 항목 1등을 가장 많이 한 집을 승자로 발표해요. 보증금·월세를 넣으면 한 달 실부담과 1점당 월 비용까지 비교해요.</p></div></div>
+
+  <div class="feat"><div class="n">05</div><div><b>중요도(가중치) 조절</b>
+    <p>항목별 슬라이더로 내 생활에서 중요한 항목의 비중을 높일 수 있어요. 로그인하면 MY 탭에서 기본 중요도를 저장해 두고 계속 쓸 수 있어요.</p></div></div>
+
+  <div class="feat"><div class="n">06</div><div><b>주변 집 추천</b>
+    <p>주변 3km 안 같은 종류 건물(아파트끼리, 원룸·오피스텔·빌라끼리) 중 이 집보다 점수가 높은 곳 3곳을 추천해요. 누르면 바로 그 집을 분석해요.</p></div></div>
+
+  <div class="feat"><div class="n">07</div><div><b>월세 시세와 실거래</b>
+    <p>국토교통부 전월세 실거래 자료로 이 건물의 최근 1년 거래와 동네 원룸(단독·다가구 40㎡ 이하) 월세 시세를 보여 줘요. 점수에는 넣지 않는 참고 정보예요.</p></div></div>
+
+  <div class="feat"><div class="n">08</div><div><b>지도와 주변 시설</b>
+    <p>카카오 지도에 종류별 가장 가까운 시설과 추천 집을 핀으로 표시해요. 시설 목록을 누르면 지도가 그 시설로 이동해요.</p></div></div>
+
+  <div class="feat"><div class="n">09</div><div><b>AI 한줄평</b>
+    <p>점수 결과를 한 문장으로 요약해요. OpenAI 키가 있으면 GPT-4o mini로 만들고, 없으면 규칙 기반 문장으로 대신해요.</p></div></div>
+
+  <div class="feat"><div class="n">10</div><div><b>저장·체크리스트 (로그인)</b>
+    <p>분석한 집이 기록으로 남고, 즐겨찾기한 집마다 집 볼 때 확인할 체크리스트와 메모를 남길 수 있어요.</p></div></div>
+  </div>
+</section>
+
+<!-- 04 기술 스택 -->
+<section class="page">
+  <div class="eyebrow">SECTION 04</div>
+  <h2>기술 스택</h2>
+  <table>
+    <thead><tr><th class="w">구분</th><th>기술</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>백엔드</td><td>Python · Flask 3</td><td>REST API 서버, 점수 계산 엔진</td></tr>
+      <tr><td>데이터베이스</td><td>SQLite</td><td>회원, 분석 기록, 즐겨찾기, 체크리스트</td></tr>
+      <tr><td>프론트엔드</td><td><span class="tag">React 19 + Vite</span></td><td>컴포넌트 기반 UI, 빠른 빌드</td></tr>
+      <tr><td>스타일링</td><td><span class="tag">Emotion</span></td><td>CSS-in-JS 스타일링</td></tr>
+      <tr><td>애니메이션</td><td><span class="tag">GSAP</span></td><td>점수 차오름, 등급 도장, 뱃지, 비교 대결 연출. 동작 줄이기 설정을 켠 사용자에겐 애니메이션 끔</td></tr>
+      <tr><td>차트</td><td><span class="tag">Chart.js</span></td><td>항목별 막대 차트</td></tr>
+      <tr><td>지도</td><td>카카오 지도 JavaScript SDK</td><td>시설·추천 집 핀 표시</td></tr>
+      <tr><td>한글 폰트</td><td><span class="tag">Pretendard</span></td><td>가독성 높은 한글 웹폰트</td></tr>
+      <tr><td>외부 API</td><td>카카오 Local API · 서울 버스정보시스템 · TAGO 버스 · 국토부 전월세 실거래 · 건축물대장</td><td>시설 조회, 버스정류장, 월세 시세, 건물 종류 판별</td></tr>
+      <tr><td>공공 데이터</td><td>전국CCTV표준데이터 (CSV)</td><td>야간 안전 점수</td></tr>
+      <tr><td>AI 한줄평</td><td>OpenAI GPT-4o mini (선택)</td><td>키가 없으면 규칙 기반 문장</td></tr>
+      <tr><td>인프라</td><td>Docker · Docker Compose · Render</td><td>로컬 개발 환경 통일, 배포</td></tr>
+      <tr><td>플랫폼</td><td><span class="tag">PWA</span></td><td>홈 화면 추가, 오프라인일 때 마지막 화면 표시</td></tr>
+    </tbody>
+  </table>
+
+  <h3>데이터 출처</h3>
+  <div class="grid g4">
+    <div class="card"><div class="k">카카오 로컬 API</div><p>주소·건물 이름 → 좌표, 반경 안 시설 9종 검색</p></div>
+    <div class="card"><div class="k">버스정류장</div><p>서울은 서울시 버스정보시스템, 그 밖은 TAGO + Haversine 거리 계산</p></div>
+    <div class="card"><div class="k">전국CCTV표준데이터</div><p>공공데이터포털 CSV로 반경 300m 카메라 대수</p></div>
+    <div class="card"><div class="k">조회 실패 처리</div><p>실패를 "시설 0곳"으로 치지 않고 다시 시도 안내</p></div>
+  </div>
+</section>
+
+<!-- 05 경쟁 서비스 대비 차별점 -->
+<section class="page">
+  <div class="eyebrow">SECTION 05</div>
+  <h2>경쟁 서비스 대비 차별점</h2>
+  <table class="vs">
+    <thead><tr><th>기능</th><th class="us">살만하니?</th><th>네이버 지도</th><th>카카오맵</th><th>직방·다방</th></tr></thead>
+    <tbody>
+      <tr><td>인프라 종합 점수·등급</td><td class="us">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>항목별 세부 점수</td><td class="us">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>여러 주소 비교</td><td class="us">✔ 최대 5곳</td><td class="no">✘</td><td class="no">✘</td><td>일부</td></tr>
+      <tr><td>내 중요도 반영</td><td class="us">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>야간 안전 (CCTV·지구대)</td><td class="us">✔ 점수 반영</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>버스정류장 반영</td><td class="us">✔ 점수 반영</td><td>지도 표시만</td><td>지도 표시만</td><td class="no">✘</td></tr>
+      <tr><td>같은 종류 집 추천</td><td class="us">✔</td><td class="no">✘</td><td class="no">✘</td><td>매물 추천</td></tr>
+      <tr><td>AI 한줄평</td><td class="us">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>설치</td><td class="us">PWA (설치 불필요)</td><td>앱 별도</td><td>앱 별도</td><td>앱 별도</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 06 기대효과 / 향후 계획 -->
+<section class="page">
+  <div class="eyebrow">SECTION 06</div>
+  <h2>기대효과</h2>
+  <div class="grid g3">
+    <div class="card center"><div class="ico">🏠</div><b>주거 의사결정 지원</b><p>막연했던 "살기 좋은 곳"을 숫자로 비교해 합리적인 자취방 선택을 도와요.</p></div>
+    <div class="card center"><div class="ico">⏱️</div><b>탐색 시간 단축</b><p>시설마다 따로 찾던 일을 주소 입력 한 번으로 끝내요.</p></div>
+    <div class="card center"><div class="ico">⚖️</div><b>데이터 기반 비교</b><p>후보 집을 최대 5곳까지 나란히 놓고 항목별 강약점과 실제 비용까지 비교해요.</p></div>
+    <div class="card center"><div class="ico">🎛️</div><b>맞춤형 분석</b><p>중요도 조절로 사람마다 다른 우선순위를 반영한 점수를 내요.</p></div>
+    <div class="card center"><div class="ico">🎉</div><b>재미있는 사용 경험</b><p>점수 공개 연출, 동네 뱃지, 비교 대결로 결과를 보는 순간이 즐거워요.</p></div>
+    <div class="card center"><div class="ico">📱</div><b>즉각적인 접근성</b><p>PWA라 앱 설치 없이 브라우저에서 바로 쓰고 홈 화면에 추가할 수 있어요.</p></div>
+  </div>
+
+  <h3 style="margin-top:10mm">향후 계획</h3>
+  <table>
+    <thead><tr><th>계획</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="w">라이프스타일 프리셋</td><td>'대중교통 중심', '편의시설 중심', '안전 중심'처럼 중요도를 한 번에 맞추는 버튼</td></tr>
+      <tr><td class="w">레이더 차트</td><td>6개 항목의 균형을 한눈에 보는 차트 (지금은 막대 차트)</td></tr>
+      <tr><td class="w">버스 노선 수 반영</td><td>정류장 수에 더해 지나가는 노선 수까지 교통 점수에 반영</td></tr>
+      <tr><td class="w">분석 항목 추가</td><td>세탁소 등 자취 생활 시설</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>
