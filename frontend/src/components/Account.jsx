@@ -50,7 +50,7 @@ function MyHome({ user, active, go, onLogout }) {
       </Menu>
       <Menu>
         <li><button onClick={() => go('my/account')}>계정 관리<span aria-hidden="true">›</span></button></li>
-        <li><button onClick={() => dlg.current.showModal()}>로그아웃</button></li>
+        <li><button onClick={() => openDialog(dlg)}>로그아웃</button></li>
       </Menu>
 
       <Confirm dlg={dlg} id="logout" title="로그아웃할까요?" ok="로그아웃" onOk={logout}>
@@ -166,11 +166,17 @@ function PasswordForm() {
   );
 }
 
+// 열 때 첫 버튼(취소) 대신 창 자체에 포커스 → 버튼에 진한 포커스 테두리가 바로 뜨지 않는다. Tab을 누르면 그때부터 버튼에 표시
+function openDialog(dlg) {
+  dlg.current.showModal();
+  dlg.current.focus();
+}
+
 // 앱 스타일 확인 창: 네이티브 dialog (Esc·포커스 가두기는 브라우저가 처리). 바깥 어두운 곳을 눌러도 닫힘
 function Confirm({ dlg, id, title, ok, onOk, children }) {
   const close = () => dlg.current.close();
   return (
-    <Dialog ref={dlg} aria-labelledby={`${id}-title`} onClick={(e) => e.target === dlg.current && close()}>
+    <Dialog ref={dlg} tabIndex={-1} aria-labelledby={`${id}-title`} onClick={(e) => e.target === dlg.current && close()}>
       <div>
         <h2 id={`${id}-title`}>{title}</h2>
         <p>{children}</p>
@@ -192,7 +198,7 @@ function DeleteAccount({ onDeleted }) {
   // 폼 제출(필수 입력 검사 통과) → 확인 창 → 확인하면 실제 탈퇴
   function submit(e) {
     e.preventDefault();
-    dlg.current.showModal();
+    openDialog(dlg);
   }
 
   async function remove() {
@@ -265,6 +271,7 @@ const Dialog = styled.dialog`
   background: ${color.paper};
   color: ${color.ink};
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  &:focus { outline: none; }
   &::backdrop { background: rgba(25, 31, 40, 0.45); }
   &[open] { animation: pop 0.18s ease-out; }
   @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
@@ -272,6 +279,8 @@ const Dialog = styled.dialog`
   > div { padding: 24px 20px 20px; }
   h2 { font-size: 18px; font-weight: 800; }
   p { margin-top: 6px; font-size: 14px; color: ${color.ink2}; }
+  /* 취소: 테두리 없는 연회색 버튼 */
+  button[type='button']:first-of-type { border-color: ${color.field}; background: ${color.field}; }
 `;
 
 const Row = styled.div`
