@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { Button, Err, LinkButton, Small, TextInput, color, radius } from '../styles.jsx';
 import { DEFAULT_WEIGHTS, api } from '../lib.js';
@@ -24,6 +24,7 @@ function useMe(active) {
 
 function MyHome({ user, active, go, onLogout }) {
   const me = useMe(active);
+  const dlg = useRef(null);
 
   async function logout() {
     await api('POST', '/api/logout');
@@ -49,8 +50,12 @@ function MyHome({ user, active, go, onLogout }) {
       </Menu>
       <Menu>
         <li><button onClick={() => go('my/account')}>계정 관리<span aria-hidden="true">›</span></button></li>
-        <li><button onClick={logout}>로그아웃</button></li>
+        <li><button onClick={() => dlg.current.showModal()}>로그아웃</button></li>
       </Menu>
+
+      <Confirm dlg={dlg} id="logout" title="로그아웃할까요?" ok="로그아웃" onOk={logout}>
+        다시 로그인하면 기록과 즐겨찾기를 그대로 볼 수 있어요.
+      </Confirm>
     </div>
   );
 }
@@ -161,14 +166,36 @@ function PasswordForm() {
   );
 }
 
+// 앱 스타일 확인 창: 네이티브 dialog (Esc·포커스 가두기는 브라우저가 처리). 바깥 어두운 곳을 눌러도 닫힘
+function Confirm({ dlg, id, title, ok, onOk, children }) {
+  const close = () => dlg.current.close();
+  return (
+    <Dialog ref={dlg} aria-labelledby={`${id}-title`} onClick={(e) => e.target === dlg.current && close()}>
+      <div>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p>{children}</p>
+        <Row>
+          <Button type="button" secondary onClick={close}>취소</Button>
+          <Button type="button" onClick={() => { close(); onOk(); }}>{ok}</Button>
+        </Row>
+      </div>
+    </Dialog>
+  );
+}
+
 function DeleteAccount({ onDeleted }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const dlg = useRef(null);
 
-  async function submit(e) {
+  // 폼 제출(필수 입력 검사 통과) → 확인 창 → 확인하면 실제 탈퇴
+  function submit(e) {
     e.preventDefault();
-    if (!window.confirm('탈퇴하면 기록과 즐겨찾기가 모두 지워져요. 계속할까요?')) return;
+    dlg.current.showModal();
+  }
+
+  async function remove() {
     const { ok, data } = await api('DELETE', '/api/me', { password });
     if (!ok) return setError(data.error);
     onDeleted();
@@ -181,6 +208,9 @@ function DeleteAccount({ onDeleted }) {
         placeholder="비밀번호 확인" aria-label="탈퇴용 비밀번호 확인" autoComplete="current-password" required />
       {error && <Err role="alert">{error}</Err>}
       <Button type="submit" secondary>탈퇴하기</Button>
+      <Confirm dlg={dlg} id="delete" title="정말 탈퇴할까요?" ok="탈퇴" onOk={remove}>
+        탈퇴하면 기록과 즐겨찾기가 모두 지워지고 되돌릴 수 없어요.
+      </Confirm>
     </Form>
   );
 }
@@ -226,6 +256,31 @@ const Stats = styled.div`
 `;
 
 // 앱 설정 화면처럼 한 줄씩 누르는 메뉴
+const Dialog = styled.dialog`
+  margin: auto;
+  width: min(320px, calc(100% - 40px));
+  padding: 0;
+  border: none;
+  border-radius: ${radius.card};
+  background: ${color.paper};
+  color: ${color.ink};
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  &::backdrop { background: rgba(25, 31, 40, 0.45); }
+  &[open] { animation: pop 0.18s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
+  @media (prefers-reduced-motion: reduce) { &[open] { animation: none; } }
+  > div { padding: 24px 20px 20px; }
+  h2 { font-size: 18px; font-weight: 800; }
+  p { margin-top: 6px; font-size: 14px; color: ${color.ink2}; }
+`;
+
+const Row = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 20px;
+`;
+
 const Menu = styled.ul`
   list-style: none;
   margin-top: 16px;

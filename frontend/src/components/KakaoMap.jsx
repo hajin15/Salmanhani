@@ -20,8 +20,21 @@ function loadSdk(appKey) {
   return sdkPromise;
 }
 
-export default function KakaoMap({ appKey, data, homes }) {
+function highlight(map, pins, focus) {
+  Object.entries(pins).forEach(([cat, { overlay, el }]) => {
+    el.classList.toggle('is-focus', cat === focus?.cat);
+    overlay.setZIndex(cat === focus?.cat ? 20 : 0);
+  });
+  const pin = pins[focus?.cat];
+  if (map && pin) map.panTo(pin.pos);
+}
+
+export default function KakaoMap({ appKey, data, homes, focus }) {
   const boxRef = useRef(null);
+  const mapRef = useRef(null);
+  const pinsRef = useRef({});  // category → { overlay, el, pos }
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +44,8 @@ export default function KakaoMap({ appKey, data, homes }) {
       boxRef.current.innerHTML = '';
       const center = new kakao.maps.LatLng(data.lat, data.lng);
       const map = new kakao.maps.Map(boxRef.current, { center, level: 4 });
+      mapRef.current = map;
+      pinsRef.current = {};
       const bounds = new kakao.maps.LatLngBounds();
       bounds.extend(center);
 
@@ -55,7 +70,8 @@ export default function KakaoMap({ appKey, data, homes }) {
         const tag = document.createElement('b');
         tag.textContent = PIN_LABELS[p.category] || '';
         el.append(tag, `${p.name} ${p.distance}m`);
-        new kakao.maps.CustomOverlay({ map, position: pos, content: el, yAnchor: 1.2 });
+        const overlay = new kakao.maps.CustomOverlay({ map, position: pos, content: el, yAnchor: 1.2 });
+        pinsRef.current[p.category] = { overlay, el, pos };
       });
 
       // 추천 건물: 점수를 크게, 파란 테두리로 시설 핀과 구분
@@ -71,10 +87,14 @@ export default function KakaoMap({ appKey, data, homes }) {
       });
 
       map.setBounds(bounds);
+      highlight(mapRef.current, pinsRef.current, focusRef.current);  // 추천 건물이 늦게 와서 다시 그려도 고른 핀 유지
     }).catch(() => {});  // SDK 로드 실패(도메인 미등록 등) → 빈 칸으로 둔다
 
     return () => { cancelled = true; };
   }, [appKey, data, homes]);
+
+  // 가까운 시설 목록에서 고른 핀: 지도 가운데로 부드럽게 옮기고 강조 (지도는 다시 그리지 않는다)
+  useEffect(() => highlight(mapRef.current, pinsRef.current, focus), [focus]);
 
   return <Box ref={boxRef} />;
 }
@@ -118,6 +138,25 @@ const Box = styled.div`
     border: 6px solid transparent;
     border-bottom: 0;
     border-top-color: ${color.plate};
+  }
+  .map-pin.is-focus {
+    position: relative;
+    background: ${color.ink};
+    color: ${color.paper};
+    border-color: ${color.ink};
+    font-size: 13px;
+    padding: 5px 11px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  .map-pin.is-focus::after {  /* 아래쪽 꼬리: 시설 위치를 가리킨다 */
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    margin-left: -6px;
+    border: 6px solid transparent;
+    border-bottom: 0;
+    border-top-color: ${color.ink};
   }
   .map-home { border: 2px solid ${color.plate}; background: ${color.soft}; color: ${color.ink}; font-weight: 700; }
 `;

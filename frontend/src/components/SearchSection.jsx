@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Button, LinkButton, TextInput, color, mobile, radius } from '../styles.jsx';
-import { CATEGORY_LABELS, dur } from '../lib.js';
+import { CATEGORY_LABELS, DEFAULT_WEIGHTS, dur } from '../lib.js';
 
 export default function SearchSection({ demoMode, loading, recent, weights, onWeightsChange, onSearch, onError, query }) {
   const [address, setAddress] = useState('');
@@ -36,7 +36,7 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !loading && search()}
-          placeholder="예: 서울 마포구 서교동"
+          placeholder="예: 서울 마포구 양화로 45"
           aria-label="주소"
           autoComplete="off"
         />
@@ -44,7 +44,8 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
       </SearchRow>
 
       {recent.length > 0 && (
-        <Recent aria-label="최근 검색">
+        <Recent aria-labelledby="recent-title">
+          <h2 id="recent-title">최근 검색어</h2>
           {recent.map((a) => (
             <LinkButton key={a} type="button" onClick={() => search(a)} disabled={loading}>{a}</LinkButton>
           ))}
@@ -62,6 +63,10 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
       {open && (
         <div ref={panelRef} style={{ overflow: 'hidden' }}>
           <WeightSliders id="home" weights={weights} onChange={onWeightsChange} />
+          <Reset type="button" onClick={() => onWeightsChange(DEFAULT_WEIGHTS)}
+            disabled={Object.keys(DEFAULT_WEIGHTS).every((k) => weights[k] === DEFAULT_WEIGHTS[k])}>
+            기본값으로 초기화
+          </Reset>
         </div>
       )}
     </Wrap>
@@ -120,16 +125,18 @@ const SearchRow = styled.div`
 const Recent = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 13px;
+  /* && = 카드(Block)의 h2 18px보다 우선 */
+  && h2 { flex-basis: 100%; font-size: 13px; font-weight: 600; letter-spacing: 0; color: ${color.ink2}; }
   button {
     color: ${color.ink};
     text-decoration: none;
     background: ${color.paper};
     border: 1px solid ${color.rule};
     border-radius: ${radius.pill};
-    padding: 7px 14px;
+    padding: 5px 11px;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -146,6 +153,12 @@ const Notice = styled.p`
 
 const Toggle = styled(LinkButton)`
   margin-top: 24px;
+  font-size: 14px;
+`;
+
+const Reset = styled(LinkButton)`
+  display: block;
+  margin: 10px 0 0 auto;
   font-size: 14px;
 `;
 

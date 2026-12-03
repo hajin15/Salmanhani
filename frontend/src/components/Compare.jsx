@@ -66,9 +66,9 @@ export default function Compare({ firstAddress, weights }) {
               aria-label={`집 ${i + 1} 주소`}
             />
             <PriceRow>
-              <label>보증금 <NumberInput type="number" min="0" step="100" inputMode="numeric" placeholder="1000"
+              <label><span>보증금</span><NumberInput type="number" min="0" step="100" inputMode="numeric" placeholder="1000"
                 value={e.deposit} onChange={(ev) => edit(i, 'deposit', ev.target.value)} /> 만원</label>
-              <label>월세 <NumberInput type="number" min="0" step="1" inputMode="numeric" placeholder="50"
+              <label><span>월세</span><NumberInput type="number" min="0" step="1" inputMode="numeric" placeholder="50"
                 value={e.rent} onChange={(ev) => edit(i, 'rent', ev.target.value)} /> 만원</label>
             </PriceRow>
           </Entry>
@@ -174,10 +174,12 @@ const Entry = styled.div`
 const PriceRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 10px 32px;
+  margin-top: 4px;
   font-size: 14px;
   color: ${color.ink2};
-  label { display: flex; align-items: center; gap: 6px; }
+  label { display: flex; align-items: center; gap: 10px; }
+  label span { width: 3em; text-align: right; }  /* 글자를 입력칸 쪽에 붙여 간격은 같게, 입력칸 시작 위치도 같게 */
 `;
 
 const TableWrap = styled.div`
