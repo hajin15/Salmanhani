@@ -20,7 +20,7 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
 
   function search(addr = address) {
     const a = addr.trim();
-    if (!a) return onError('주소를 입력해주세요.');
+    if (!a) return onError('주소를 입력해 주세요.');
     setAddress(a);
     onSearch(a);
   }

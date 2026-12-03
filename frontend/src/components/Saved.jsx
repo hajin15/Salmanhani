@@ -46,7 +46,7 @@ export default function Saved({ user, active, onPick, onLogin }) {
       </Tabs>
       {error && <Err role="alert">{error}</Err>}
       {items && items.length === 0 && (
-        <Small>{tab === 'fav' ? '기록에서 ☆를 눌러 즐겨찾기에 추가해 보세요.' : '홈에서 주소를 분석하면 여기에 남아요.'}</Small>
+        <Small>{tab === 'fav' ? '기록에서 ☆ 버튼을 눌러 즐겨찾기에 추가해 보세요.' : '홈에서 주소를 분석하면 여기에 남아요.'}</Small>
       )}
       <List>
         {items?.map((it) => (

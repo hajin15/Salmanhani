@@ -52,8 +52,8 @@ kakao.POOL.submit(cctv._grid)  # CCTV CSV(38만 행)를 첫 검색 전에 미리
 KAKAO_API_KEY = os.getenv("KAKAO_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
-FETCH_FAIL_MSG = "주변 시설 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
-GEO_FAIL_MSG = "주소 검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요."
+FETCH_FAIL_MSG = "주변 시설 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+GEO_FAIL_MSG = "주소 검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요."
 
 
 @app.route("/")
@@ -259,7 +259,7 @@ def analyze():
     data = request.get_json(force=True)
     address = (data.get("address") or "").strip()
     if not address:
-        return jsonify({"error": "주소를 입력해주세요."}), 400
+        return jsonify({"error": "주소를 입력해 주세요."}), 400
 
     weights = data.get("weights") or None
 
@@ -270,7 +270,7 @@ def analyze():
         app.logger.warning("주소 검색 실패 (카카오 키 확인): %s", e)
         return jsonify({"error": GEO_FAIL_MSG}), 503
     if not coords:
-        return jsonify({"error": "주소를 찾을 수 없어요. 더 구체적으로 입력해주세요."}), 404
+        return jsonify({"error": "주소를 찾을 수 없어요. 더 구체적으로 입력해 주세요."}), 404
 
     lat, lng = coords["lat"], coords["lng"]
     is_demo = coords.get("is_demo", not bool(KAKAO_API_KEY))
@@ -329,7 +329,7 @@ def compare():
     weights = data.get("weights") or None
 
     if not addresses:
-        return jsonify({"error": "주소를 입력해주세요."}), 400
+        return jsonify({"error": "주소를 입력해 주세요."}), 400
 
     def one(addr):
         try:
@@ -362,7 +362,7 @@ def compare():
 @app.route("/api/recommend", methods=["POST"])
 def recommend():
     """
-    주변 같은 종류 주거건물(아파트/원룸·오피스텔/빌라·주택) 중 이 집보다 점수가 높은 곳 (최대 4곳).
+    주변 같은 종류 주거건물(아파트/원룸·오피스텔/빌라·주택) 중 이 집보다 점수가 높은 곳 (최대 3곳).
     후보마다 시설을 새로 조회해서 느리므로, 화면은 분석 결과를 먼저 보여주고 이걸 따로 부른다.
     Body: { lat, lng, total, weights, kind(전월세 유형, 선택) }
     """
@@ -393,9 +393,9 @@ def recommend():
     with ThreadPoolExecutor(max_workers=8) as ex:
         scored = [s for s in ex.map(score, homes) if s]
     ranked = sorted(scored, key=lambda s: -s["total"])
-    better = [s for s in ranked if s["total"] > base][:4]
+    better = [s for s in ranked if s["total"] > base][:3]
     # 이미 최상위(강남 97점 등)면 더 높은 곳이 없다 → 빈 칸 대신 주변에서 점수가 가장 높은 곳을 보여준다
-    return jsonify({"group": group, "better": bool(better), "results": better or ranked[:4]})
+    return jsonify({"group": group, "better": bool(better), "results": better or ranked[:3]})
 
 
 # ─── 내부 헬퍼 ──────────────────────────────────────────────────────
@@ -446,6 +446,13 @@ def _map_pins(facilities: dict) -> list:
     return pins
 
 
+def _josa(word: str, with_final: str, without_final: str) -> str:
+    """받침 유무로 조사 고르기: _josa('의료', '은', '는') → '의료는'"""
+    last = word[-1]
+    has_final = "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 > 0
+    return word + (with_final if has_final else without_final)
+
+
 def _rule_comment(result: dict) -> str:
     """규칙 기반 한줄 코멘트 (OpenAI 없을 때)"""
     cats = result["categories"]
@@ -459,13 +466,13 @@ def _rule_comment(result: dict) -> str:
     worst_label = cats[worst]["label"]
 
     if total >= 80:
-        return f"{best_label} 접근성이 뛰어나고 전반적으로 살기 좋은 입지입니다."
+        return f"{_josa(best_label, '이', '가')} 특히 좋고, 전반적으로 살기 좋은 입지예요."
     elif total >= 65:
-        return f"{best_label}은 좋지만, {worst_label} 부분에서 약간 불편함이 있을 수 있어요."
+        return f"{_josa(best_label, '은', '는')} 좋지만, {worst_label} 쪽은 조금 불편할 수 있어요."
     elif total >= 50:
-        return f"{worst_label} 인프라가 부족해요. 자가용이 있다면 극복할 수 있습니다."
+        return f"{worst_label} 쪽 생활 인프라가 부족한 편이에요."
     else:
-        return f"전반적으로 생활 인프라가 부족한 지역이에요. {worst_label}이 가장 아쉬운 부분입니다."
+        return f"전반적으로 생활 인프라가 부족한 지역이에요. {_josa(worst_label, '이', '가')} 가장 아쉬워요."
 
 
 def _ai_comment(result: dict) -> str:

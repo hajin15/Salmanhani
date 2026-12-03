@@ -20,11 +20,11 @@ const TABS = [
 // 검색 전 홈 아래쪽 서비스 소개 (아이콘은 탭과 같은 24×24 선 그림)
 const FEATURES = [
   { icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-    title: '내 주변 생활 인프라 한눈에', desc: '지하철역·편의점·병원까지 가까운 곳을 지도로 보여줘요' },
+    title: '내 주변 생활 인프라 한눈에', desc: '지하철역·편의점·병원까지 가까운 곳을 지도로 보여 줘요' },
   { icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
     title: '교통부터 의료까지 6가지 항목 분석', desc: '교통·편의시설·식생활·의료·여가·야간 안전' },
   { icon: 'M4 17a8 8 0 0 1 16 0M12 17l4-5',
-    title: '나에게 맞는 주거환경 점수', desc: '중요한 항목에 비중을 두면 100점 만점 점수가 바뀌어요' },
+    title: '나에게 맞는 주거 환경 점수', desc: '중요한 항목에 비중을 두면 100점 만점 점수가 바뀌어요' },
 ];
 
 // 점수 계산 설명 — scoring.py 기준을 바꾸면 여기도 맞출 것
@@ -83,6 +83,16 @@ export default function App() {
     analyze(address);
   }
 
+  // 왼쪽 위 로고: 검색 전 첫 홈 화면으로 (결과·에러·검색창 글자 비움)
+  function goHome(e) {
+    e.preventDefault();
+    setResult(null);
+    setError('');
+    setQuery({ text: '' });
+    if (tab === 'home') window.scrollTo(0, 0);
+    else window.location.hash = 'home';
+  }
+
   async function analyze(address) {
     setLoading(true);
     setError('');
@@ -96,7 +106,7 @@ export default function App() {
       setRecent(saveRecent(address));
       setResult(data);
     } catch {
-      setError('서버와 연결할 수 없어요. Flask 서버가 실행 중인지 확인해주세요.');
+      setError('서버와 연결할 수 없어요. Flask 서버가 실행 중인지 확인해 주세요.');
     } finally {
       setLoading(false);
     }
@@ -106,7 +116,7 @@ export default function App() {
     <>
       <GlobalStyle />
       <Header>
-        <a href="#home">살만하니</a>
+        <a href="#home" onClick={goHome}>살만하니</a>
         {config.demo_mode && <span>데모 데이터</span>}
       </Header>
 
@@ -154,7 +164,7 @@ export default function App() {
             <summary>주거 환경 점수는 어떻게 계산될까?</summary>
             <ol>
               <li>주소 주변의 지하철역·편의점·병원 등을 카카오 지도와 공공데이터로 찾아요.</li>
-              <li>6가지 항목마다 가까운 거리와 개수로 0~100%를 매겨요.</li>
+              <li>6가지 항목마다 시설까지의 거리와 개수로 0~100%를 매겨요.</li>
               <li>항목별 %에 내가 정한 중요도 비율을 곱해 더하면 100점 만점 점수가 돼요.</li>
             </ol>
             <dl>

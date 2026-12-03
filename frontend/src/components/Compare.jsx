@@ -34,7 +34,7 @@ export default function Compare({ firstAddress, weights }) {
       .map((e) => ({ address: e.address.trim(), cost: monthlyCost(parsePrice(e.deposit), parsePrice(e.rent)) }))
       .filter((e) => e.address);
     if (filled.length < 2) {
-      alert('주소를 2개 이상 입력해주세요.');
+      alert('주소를 2개 이상 입력해 주세요.');
       return;
     }
 

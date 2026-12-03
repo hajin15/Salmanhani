@@ -297,7 +297,7 @@ def _normalize_weights(weights: dict) -> dict:
 def grade(total: int) -> dict:
     """점수 → 등급 + 한마디"""
     if total >= 90:
-        return {"grade": "S", "emoji": "🏆", "text": "최상급 입지입니다!"}
+        return {"grade": "S", "emoji": "🏆", "text": "최상급 입지예요!"}
     elif total >= 80:
         return {"grade": "A", "emoji": "😊", "text": "생활하기 매우 좋은 곳이에요."}
     elif total >= 70:

@@ -8,6 +8,9 @@ import CategoryChart from './CategoryChart.jsx';
 import KakaoMap from './KakaoMap.jsx';
 
 // r = 찾는 반경 (kakao.py get_all_facilities와 맞출 것) — 없을 때만 보여 준다
+// 받침 있으면 '을', 없으면 '를' (아파트를 / 빌라·주택을)
+const eul = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
+
 const near = (p, r) => (p ? `${p.name}, ${p.distance}m` : `${r} 안에 없음`);
 
 export default function Results({ data, kakaoKey, onPick }) {
@@ -113,18 +116,18 @@ export default function Results({ data, kakaoKey, onPick }) {
             {data.home_group === '집 아님'
               ? '건축물대장상 주거용 건물이 아닌 주소라 주변 집을 추천하지 않았어요.'
               : group
-                ? `주변 3km에서 점수를 낼 수 있는 ${group}을 찾지 못했어요.`
+                ? `주변 3km에서 점수를 낼 수 있는 ${eul(group)} 찾지 못했어요.`
                 : '이 집의 건물 종류(아파트/원룸)를 알 수 없어 추천하지 않았어요.'}
           </Hint>
         ) : (
           <>
             <Hint>
               {better
-                ? `주변 3km ${group ?? '주거건물'} 중 이 집보다 생활 점수가 높은 곳이에요.`
+                ? `주변 3km ${group ?? '주거 건물'} 중 이 집보다 생활 점수가 높은 곳이에요.`
                 : homes.every((h) => h.total === data.total)
-                  ? `이 집이 주변 3km ${group ?? '주거건물'} 중 최상위예요. 생활 점수가 같은 곳이에요.`
-                  : `이 집이 주변 3km ${group ?? '주거건물'} 중 최상위예요. 그다음으로 생활 점수가 높은 곳이에요.`}
-              {' '}실제 매물 여부는 따로 확인해 주세요. 누르면 바로 분석해요.
+                  ? `이 집이 주변 3km ${group ?? '주거 건물'} 중 최상위예요. 생활 점수가 같은 곳이에요.`
+                  : `이 집이 주변 3km ${group ?? '주거 건물'} 중 최상위예요. 그다음으로 생활 점수가 높은 곳이에요.`}
+              {' '}누르면 바로 분석해요.
             </Hint>
             <Homes>
               {homes.map((h) => (

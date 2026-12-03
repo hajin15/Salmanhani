@@ -35,14 +35,14 @@ export async function api(method, url, body) {
     });
   } catch {
     // 요청이 서버에 닿지도 못함 (서버 꺼짐·네트워크 끊김)
-    return { ok: false, data: { error: '서버와 연결할 수 없어요. 서버가 켜져 있는지 확인해주세요.' } };
+    return { ok: false, data: { error: '서버와 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.' } };
   }
   try {
     const data = await res.json();
     return { ok: res.ok && !data.error, data };
   } catch {
     // 서버는 응답했지만 JSON이 아님 = 서버 코드가 터져서 오류 페이지(HTML)를 보냄
-    return { ok: false, data: { error: `서버에서 오류가 났어요 (${res.status}). 잠시 후 다시 시도해주세요.` } };
+    return { ok: false, data: { error: `서버에서 오류가 났어요 (${res.status}). 잠시 후 다시 시도해 주세요.` } };
   }
 }
 
