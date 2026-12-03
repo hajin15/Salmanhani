@@ -17,16 +17,6 @@ const TABS = [
   { id: 'my',      label: 'MY',   icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6' },
 ];
 
-// 검색 전 홈 아래쪽 서비스 소개 (아이콘은 탭과 같은 24×24 선 그림)
-const FEATURES = [
-  { icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-    title: '내 주변 생활 인프라 한눈에', desc: '지하철역·편의점·병원까지 가까운 곳을 지도로 보여 줘요' },
-  { icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-    title: '교통부터 의료까지 6가지 항목 분석', desc: '교통·편의시설·식생활·의료·여가·야간 안전' },
-  { icon: 'M4 17a8 8 0 0 1 16 0M12 17l4-5',
-    title: '나에게 맞는 주거 환경 점수', desc: '중요한 항목에 비중을 두면 100점 만점 점수가 바뀌어요' },
-];
-
 // 점수 계산 설명 — scoring.py 기준을 바꾸면 여기도 맞출 것
 const HOW = [
   ['교통', '가장 가까운 지하철역이 250m 안이면 만점, 멀수록 줄어요. 300m 안 버스정류장이 많으면 가산점'],
@@ -143,20 +133,6 @@ export default function App() {
             </Loading>
           )}
 
-          {!result && !loading && (
-            <Intro aria-label="서비스 소개">
-              {FEATURES.map((f) => (
-                <li key={f.title}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={f.icon} /></svg>
-                  <div>
-                    <strong>{f.title}</strong>
-                    <p>{f.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </Intro>
-          )}
-
           {result && <Results data={result} kakaoKey={config.kakao_js_key} onPick={pick} />}
 
           {/* 네이티브 접기/펼치기: 키보드·스크린리더 지원은 브라우저가 해 준다 */}
@@ -265,36 +241,6 @@ const TabBar = styled.nav`
   button[aria-current='page'] { color: ${color.ink}; font-weight: 700; }
   svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
   button[aria-current='page'] svg { stroke-width: 2; fill: ${color.plate}; }  /* 선택된 탭은 노랗게 채운다 */
-`;
-
-const Intro = styled.ul`
-  list-style: none;
-  margin-top: 16px;
-  padding: 8px 20px;
-  background: ${color.paper};
-  border-radius: 20px;
-  li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 0;
-  }
-  li + li { border-top: 1px solid ${color.rule}; }
-  svg {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    padding: 9px;
-    border-radius: 12px;
-    background: ${color.soft};
-    fill: none;
-    stroke: ${color.ink};
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-  strong { display: block; font-size: 15px; font-weight: 700; color: ${color.ink}; }
-  p { margin-top: 2px; font-size: 13px; color: ${color.ink2}; }
 `;
 
 const How = styled.details`
