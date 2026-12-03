@@ -298,6 +298,7 @@ def analyze():
 
     return jsonify({
         "address": shown_address,
+        "building_name": _home_name(coords, bld_job.result()),  # 집 아니면 None → 화면은 주소만
         "lat": lat,
         "lng": lng,
         "is_demo": is_demo,
@@ -314,6 +315,31 @@ def analyze():
         "history_id": history_id,  # 비로그인이면 None → 화면에 ☆ 버튼 없음
         "favorite": favorite,
     })
+
+
+HOME_GROUPS = (rent.APT, rent.ONEROOM)
+
+
+def _home_name(coords: dict, group: str | None) -> str | None:
+    """건물 이름은 집(아파트·빌라·주택·오피스텔)일 때만. 카카오는 '강남대로 지하 396'에도 '강남역'을 붙인다.
+    이름은 덤이라 조회가 실패해도 분석은 그대로 → 주소만 보여 준다."""
+    try:
+        return kakao.home_name(coords.get("road_address"), coords.get("building_name"), lambda: group in HOME_GROUPS)
+    except kakao.FetchError:
+        return None
+
+
+@app.route("/api/suggest")
+def suggest():
+    """검색창 자동완성: ?q=강남대로 396 → {results: [{name, address}]}. 실패해도 검색은 되니 빈 목록."""
+    q = (request.args.get("q") or "").strip()
+    if not 2 <= len(q) <= 60:
+        return jsonify({"results": []})
+    try:
+        return jsonify({"results": kakao.suggest(q, lambda c: rent.building_group(c) in HOME_GROUPS)})
+    except kakao.FetchError as e:
+        app.logger.warning("자동완성 실패: %s", e)
+        return jsonify({"results": []})
 
 
 @app.route("/api/compare", methods=["POST"])
@@ -339,6 +365,7 @@ def compare():
             return {"address": addr, "error": GEO_FAIL_MSG}
         if not coords:
             return {"address": addr, "error": "주소를 찾을 수 없어요."}
+        bld_job = kakao.POOL.submit(rent.building_group, coords)  # 집인지 (건물 이름을 보여 줄지) — 시설 조회와 동시에
         try:
             facilities = _get_facilities(coords["lat"], coords["lng"])
         except kakao.FetchError:
@@ -346,6 +373,7 @@ def compare():
         res = scoring.calculate(facilities, weights)
         return {
             "address": coords.get("road_address") or addr,
+            "building_name": _home_name(coords, bld_job.result()),
             "total": res["total"],
             "grade": scoring.grade(res["total"]),
             "categories": res["categories"],

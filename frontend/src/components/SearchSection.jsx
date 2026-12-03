@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Button, LinkButton, TextInput, color, mobile, radius } from '../styles.jsx';
+import { Button, LinkButton, color, mobile, radius } from '../styles.jsx';
 import { CATEGORY_LABELS, DEFAULT_WEIGHTS, dur } from '../lib.js';
+import AddressInput from './AddressInput.jsx';
 
 export default function SearchSection({ demoMode, loading, recent, weights, onWeightsChange, onSearch, onError, query }) {
   const [address, setAddress] = useState('');
@@ -31,14 +32,13 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
       <Lead>살아 보기 전에, 이 동네가 살 만한지 점수로 먼저 확인해 보세요.</Lead>
 
       <SearchRow>
-        <TextInput
-          type="text"
+        <AddressInput
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={setAddress}
+          onPick={(a) => !loading && search(a)}
           onKeyDown={(e) => e.key === 'Enter' && !loading && search()}
-          placeholder="예: 서울 마포구 양화로 45"
+          placeholder="주소나 건물 이름 (예: 서울 마포구 양화로 45)"
           aria-label="주소"
-          autoComplete="off"
         />
         <Button onClick={() => search()} disabled={loading}>점수 보기</Button>
       </SearchRow>

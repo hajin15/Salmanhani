@@ -13,6 +13,20 @@ const eul = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '�
 
 const near = (p, r) => (p ? `${p.name}, ${p.distance}m` : `${r} 안에 없음`);
 
+// 동네 뱃지: 이미 받은 값만 읽는다. 기준은 scoring.py 점수 구간에서 상위 칸
+const within = (p, m) => p != null && p.distance <= m;
+function badges(s, cats) {
+  return [
+    within(s.subway, 500) && '🚇 역세권',
+    within(s.convenience, 100) && '🏪 편세권',
+    (s.bus ?? 0) >= 5 && '🚌 버스 많음',
+    (s.restaurant ?? 0) >= 50 && '🍜 먹자골목',
+    within(s.hospital, 300) && '🏥 병세권',
+    within(s.gym, 300) && '💪 헬세권',
+    cats.safety?.pct >= 70 && '🌙 밤길 안심',
+  ].filter(Boolean);
+}
+
 export default function Results({ data, kakaoKey, onPick }) {
   const rootRef = useRef(null);
   const scoreRef = useRef(null);
@@ -54,9 +68,14 @@ export default function Results({ data, kakaoKey, onPick }) {
         arcRef.current.style.strokeDashoffset = 100 - n.v;
       },
     });
+    // 점수가 다 오르면 등급 도장이 쾅, 이어서 뱃지가 하나씩
+    gsap.timeline({ delay: dur(1.1) })
+      .from('[data-stamp]', { scale: 2.6, rotation: -18, opacity: 0, duration: dur(0.35), ease: 'back.out(2.5)' })
+      .from(tags.length ? '[data-badge]' : [], { scale: 0.4, opacity: 0, duration: dur(0.3), stagger: dur(0.08), ease: 'back.out(2)' });
   }, { scope: rootRef, dependencies: [data] });
 
   const s = data.facilities_summary;
+  const tags = badges(s, data.categories);
   // 세 번째 값 = 지도 핀 카테고리 (핀이 있는 줄만 눌러서 지도로 이동)
   const facilities = [
     ['지하철역',         near(s.subway, '2km'),        'subway'],
@@ -81,7 +100,8 @@ export default function Results({ data, kakaoKey, onPick }) {
       <PlateRow data-reveal>
         <Plate>
           <span>
-            {data.address}
+            {data.building_name || data.address}
+            {data.building_name && <small>{data.address}</small>}
             {data.is_demo && <small>가짜 데이터</small>}
           </span>
         </Plate>
@@ -97,8 +117,13 @@ export default function Results({ data, kakaoKey, onPick }) {
           <span ref={scoreRef}>0</span><small>/100</small>
         </Score>
         <div>
-          <Grade>{data.grade.grade}등급</Grade>
+          <Grade data-stamp>{data.grade.emoji} {data.grade.grade}등급</Grade>
           <Comment>{data.ai_comment}</Comment>
+          {tags.length > 0 && (
+            <Badges aria-label="이 동네 특징">
+              {tags.map((b) => <li key={b} data-badge>{b}</li>)}
+            </Badges>
+          )}
         </div>
       </Hero>
 
@@ -339,6 +364,22 @@ const Grade = styled.div`
   background: ${color.soft};
   border-radius: ${radius.pill};
   padding: 3px 12px;
+`;
+
+const Badges = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  li {
+    font-size: 13px;
+    font-weight: 600;
+    background: ${color.field};
+    border-radius: ${radius.pill};
+    padding: 4px 10px;
+  }
 `;
 
 const Comment = styled.p`

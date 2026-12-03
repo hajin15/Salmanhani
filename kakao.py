@@ -75,6 +75,7 @@ def get_coords(address: str) -> dict | None:
         "lng": float(d["x"]),
         "road_address": road.get("address_name", address),
         "jibun_address": jibun.get("address_name", address),
+        "building_name": road.get("building_name") or None,  # 없으면 "" → None
         # 전월세 실거래 매칭용 (rent.py): 법정동코드 앞 5자리 = 시군구, 법정동 이름, 지번 본번·부번
         "b_code": jibun.get("b_code"),
         "dong": jibun.get("region_3depth_name"),
@@ -94,7 +95,61 @@ def _keyword_search_coords(address: str) -> dict | None:
         "lng": float(d["x"]),
         "road_address": d.get("road_address_name", address),
         "jibun_address": d.get("address_name", address),
+        "building_name": d.get("place_name") or None,
     }
+
+
+def _residential_at(road_address: str) -> str | None:
+    """이 도로명주소에 카카오가 주거시설(아파트·빌라·오피스텔…)로 올려 둔 곳의 이름. 없으면 None."""
+    for d in fetch_json("https://dapi.kakao.com/v2/local/search/keyword.json",
+                        {"query": road_address, "size": 15}, HEADERS).get("documents", []):
+        if d.get("road_address_name") == road_address and _home_group(d.get("category_name", "")):
+            return d.get("place_name")
+    return None
+
+
+def home_name(road_address: str | None, building_name: str | None, is_home) -> str | None:
+    """화면에 보여 줄 집 이름. 집이 아니면(역·상가·회사) None.
+    건축물대장만 믿으면 주상복합(메세나폴리스)은 '집 아님', 조회 실패(신영미소랑아파트)는 '모름'이라 이름이 빠진다
+    → 카카오에 그 주소로 주거시설이 있으면 집으로 본다. 둘 다 아니면 is_home()(건축물대장)으로 한 번 더."""
+    if not (KAKAO_API_KEY and road_address):
+        return None
+    resid = _residential_at(road_address)
+    if building_name and (resid or is_home()):
+        return building_name  # 도로명주소의 건물 이름이 더 짧고 깔끔하다 ('래미안 원베일리')
+    return resid
+
+
+def suggest(q: str, is_home) -> list:
+    """검색창 자동완성 → [{'name': 집 이름 또는 None, 'address': 주소}] 최대 6개.
+    이름은 집(아파트·빌라·주택·오피스텔)일 때만 붙인다 — '강남대로 지하 396'의 건물 이름은 '강남역'이다.
+    주소로 치면 주소 검색 + 건축물대장(is_home(coords) → bool)으로, 이름으로 치면 키워드 검색 + 카카오 카테고리로 가린다."""
+    if not KAKAO_API_KEY:
+        return []
+    addr_docs = fetch_json("https://dapi.kakao.com/v2/local/search/address.json",
+                           {"query": q, "size": 3}, HEADERS).get("documents", [])
+    # 주소 결과(최대 3건)마다 카카오·건축물대장을 한 번씩 더 본다 → 동시에
+    jobs = []
+    for d in addr_docs:
+        road, jibun = d.get("road_address") or {}, d.get("address") or {}
+        addr = road.get("address_name") or d.get("address_name")
+        coords = {"b_code": jibun.get("b_code"), "main_no": jibun.get("main_address_no"),
+                  "sub_no": jibun.get("sub_address_no")}
+        jobs.append((addr, POOL.submit(home_name, addr, road.get("building_name"), lambda c=coords: is_home(c))))
+    out = [{"name": job.result(), "address": addr} for addr, job in jobs]
+
+    for d in fetch_json("https://dapi.kakao.com/v2/local/search/keyword.json",
+                        {"query": q, "size": 15}, HEADERS).get("documents", []):
+        if _home_group(d.get("category_name", "")):  # 역·가게·회사는 버린다
+            out.append({"name": d.get("place_name"),
+                        "address": d.get("road_address_name") or d.get("address_name")})
+
+    # 같은 주소가 두 검색에 다 나오면 한 줄로 (이름 있는 쪽을 남긴다)
+    by_addr = {}
+    for s in out:
+        if s["address"] and (s["address"] not in by_addr or (s["name"] and not by_addr[s["address"]]["name"])):
+            by_addr[s["address"]] = s
+    return list(by_addr.values())[:6]
 
 
 class FetchError(Exception):
