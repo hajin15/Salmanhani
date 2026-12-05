@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { GlobalStyle, Spinner, color } from './styles.jsx';
-import { DEFAULT_WEIGHTS, api, loadRecent, postJSON, saveRecent } from './lib.js';
+import { DEFAULT_WEIGHTS, api, loadRecent, postJSON, removeRecent, saveRecent } from './lib.js';
 import SearchSection from './components/SearchSection.jsx';
 import Results from './components/Results.jsx';
 import Compare from './components/Compare.jsx';
@@ -108,6 +108,7 @@ export default function App() {
             demoMode={config.demo_mode}
             loading={loading}
             recent={recent}
+            onRemoveRecent={(a) => setRecent(removeRecent(a))}
             weights={weights}
             onWeightsChange={setWeights}
             onSearch={analyze}
