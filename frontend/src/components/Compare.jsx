@@ -101,37 +101,29 @@ function bestPct(ok, key) {
   return ps.every((p) => p === max) ? null : max;
 }
 
-// 승자 = 항목 1등을 가장 많이 한 집, 같으면 종합 점수 높은 집. 그것도 같으면 무승부(null)
-function verdict(ok) {
-  const wins = ok.map((r) => Object.keys(CATEGORY_LABELS)
-    .filter((k) => { const b = bestPct(ok, k); return b != null && (r.categories[k]?.pct ?? 0) === b; }).length);
-  const ranked = ok.map((r, i) => ({ r, w: wins[i] })).sort((a, b) => b.w - a.w || b.r.total - a.r.total);
-  const [first, second] = ranked;
-  const tie = first.w === second.w && first.r.total === second.r.total;
-  return { winner: tie ? null : first, wins, ranked };
-}
-
+// 승자 = 종합 점수가 가장 높은 집. 1·2등 점수가 같으면 무승부
 function Verdict({ ok }) {
-  const { winner, ranked } = verdict(ok);
-  const n = Object.keys(CATEGORY_LABELS).length;
+  const [first, second] = [...ok].sort((a, b) => b.total - a.total);
+  if (first.total === second.total) {
+    return (
+      <VerdictBox data-verdict>
+        <b>🤝 무승부!</b>
+        <span>{ok.length === 2 ? `두 집 모두 ${first.total}점이에요.` : `1등이 ${first.total}점으로 같아요.`}</span>
+      </VerdictBox>
+    );
+  }
+  // 이 집이 혼자 1등인 항목 (표의 왕관과 같은 기준)
+  const leads = Object.entries(CATEGORY_LABELS)
+    .filter(([k]) => {
+      const b = bestPct(ok, k);
+      return b != null && first.categories[k]?.pct === b && ok.filter((r) => r.categories[k]?.pct === b).length === 1;
+    })
+    .map(([, name]) => name);
   return (
     <VerdictBox data-verdict>
-      {winner ? (
-        <>
-          <b>🏆 {label(winner.r)} 승!</b>
-          <span>
-            {ok.length === 2
-              ? `항목 대결 ${ranked[0].w} : ${ranked[1].w}`
-              : `${n}개 항목 중 ${winner.w}개 1등`}
-            {ranked[0].w === ranked[1].w && ' · 종합 점수로 판정'}
-          </span>
-        </>
-      ) : (
-        <>
-          <b>🤝 무승부!</b>
-          <span>항목 1등 수와 종합 점수가 같아요.</span>
-        </>
-      )}
+      <b>🏆 {label(first)} 승!</b>
+      <span>{first.total}점으로 {ok.length === 2 ? '상대' : '2등'}보다 {first.total - second.total}점 높아요.</span>
+      {leads.length > 0 && <span>{leads.join(', ')}에서 가장 좋아요.</span>}
     </VerdictBox>
   );
 }
