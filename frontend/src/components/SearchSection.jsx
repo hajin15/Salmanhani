@@ -6,7 +6,7 @@ import { Button, LinkButton, color, mobile, radius } from '../styles.jsx';
 import { CATEGORY_LABELS, DEFAULT_WEIGHTS, dur } from '../lib.js';
 import AddressInput from './AddressInput.jsx';
 
-export default function SearchSection({ demoMode, loading, recent, weights, onWeightsChange, onSearch, onError, query }) {
+export default function SearchSection({ demoMode, loading, recent, onRemoveRecent, weights, onWeightsChange, onSearch, onError, query }) {
   const [address, setAddress] = useState('');
   // 추천 건물·저장 기록을 눌러 검색하면 검색창 글자도 바꾼다 (query는 매번 새 객체라 같은 이름도 다시 반영)
   useEffect(() => { if (query) setAddress(query.text); }, [query]);
@@ -45,10 +45,16 @@ export default function SearchSection({ demoMode, loading, recent, weights, onWe
 
       {recent.length > 0 && (
         <Recent aria-labelledby="recent-title">
-          <h2 id="recent-title">최근 검색어</h2>
+          <RecentHead>
+            <h2 id="recent-title">최근 검색어</h2>
+            <LinkButton type="button" onClick={() => onRemoveRecent()}>전체 삭제</LinkButton>
+          </RecentHead>
           <div>
             {recent.map((a) => (
-              <LinkButton key={a} type="button" onClick={() => search(a)} disabled={loading}>{a}</LinkButton>
+              <Chip key={a}>
+                <button type="button" onClick={() => search(a)} disabled={loading}>{a}</button>
+                <button type="button" onClick={() => onRemoveRecent(a)} aria-label={`${a} 삭제`}>×</button>
+              </Chip>
             ))}
           </div>
         </Recent>
@@ -131,7 +137,7 @@ const Recent = styled.div`
   margin-top: 14px;
   font-size: 13px;
   /* && = 카드(Block)의 h2 18px보다 우선 */
-  && h2 { flex-basis: 100%; font-size: 13px; font-weight: 600; letter-spacing: 0; color: ${color.ink2}; }
+  && h2 { font-size: 13px; font-weight: 600; letter-spacing: 0; color: ${color.ink2}; }
   /* 칩은 최대 두 줄까지만: 칩 높이 32px × 2 + 간격 6px. 넘치는 칩은 숨긴다
      (위아래 3px 여유는 포커스 테두리가 잘리지 않게) */
   > div {
@@ -144,21 +150,44 @@ const Recent = styled.div`
     padding: 3px;
     overflow: hidden;
   }
+`;
+
+const RecentHead = styled.div`
+  flex-basis: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  button { font-size: 12px; color: ${color.ink2}; text-decoration: none; }
+`;
+
+// 칩 = 검색 버튼 + × 삭제 버튼을 한 알약 안에
+const Chip = styled.span`
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  max-width: 100%;
+  background: ${color.paper};
+  border: 1px solid ${color.rule};
+  border-radius: ${radius.pill};
+  &:hover { background: ${color.soft}; border-color: ${color.plate}; }
   button {
-    height: 32px;
+    height: 30px;
     line-height: 30px;
     color: ${color.ink};
-    text-decoration: none;
-    background: ${color.paper};
-    border: 1px solid ${color.rule};
+    background: none;
+    border: 0;
     border-radius: ${radius.pill};
-    padding: 0 11px;
-    max-width: 100%;
+    cursor: pointer;
+    font: inherit;
+  }
+  button:first-of-type {
+    padding: 0 4px 0 11px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  button:hover { background: ${color.soft}; border-color: ${color.plate}; }
+  button:last-of-type { padding: 0 10px 0 4px; color: ${color.ink2}; font-size: 15px; }
 `;
 
 const Notice = styled.p`

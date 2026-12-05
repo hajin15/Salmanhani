@@ -69,6 +69,13 @@ export function saveRecent(address) {
   return list;
 }
 
+// address를 빼고, 주지 않으면 전부 지운다
+export function removeRecent(address) {
+  const list = address == null ? [] : loadRecent().filter((a) => a !== address);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* 저장 불가 → 무시 */ }
+  return list;
+}
+
 // ── 가격 ──
 // 보증금을 월 비용으로 바꿀 때 쓰는 연 이율.
 // ponytail: 고정 5% (시장 전월세전환율 근사). 정확히 하려면 한국부동산원 지역별 전환율로 바꾸면 된다.
