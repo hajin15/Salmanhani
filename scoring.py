@@ -42,32 +42,22 @@ def _count_within(places: list, max_dist: int) -> int:
 # ─── 카테고리별 0.0~1.0 점수 계산 ──────────────────────────────────
 
 def _score_transit(facilities: dict) -> float:
-    """교통: 지하철 거리 + 버스 정류장 수 (버스는 bus.py — 서울은 서울시 API, 그 밖은 TAGO)"""
-    subway = facilities.get("subway", [])
-    bus = facilities.get("bus", [])
+    """
+    교통 = 지하철(0~0.70) + 버스(0~0.30, 역이 멀수록 최대 0.58까지).
+    역세권이어도 버스가 없으면 만점이 안 되고, 역이 없어도 버스가 촘촘하면 절반 넘게 받는다.
+    (버스는 bus.py — 서울은 서울시 API, 그 밖은 TAGO)
+    """
+    d = _closest(facilities.get("subway", []))
+    subway = 0.0 if d is None else _step(-d, [(-250, 0.70), (-400, 0.60), (-600, 0.45),
+                                              (-900, 0.30), (-1300, 0.15), (float("-inf"), 0.03)])
 
-    # 지하철 기본 점수
-    d = _closest(subway)
-    if d is None:
-        subway_score = 0.0
-    elif d <= 250:
-        subway_score = 1.0
-    elif d <= 400:
-        subway_score = 0.85
-    elif d <= 600:
-        subway_score = 0.65
-    elif d <= 900:
-        subway_score = 0.45
-    elif d <= 1300:
-        subway_score = 0.25
-    else:
-        subway_score = 0.05
+    # 300m 안 정류장 수 (정류장은 보통 양방향 한 쌍이라 짝수로 끊는다)
+    bus_ratio = _step(_count_within(facilities.get("bus", []), 300),
+                      [(8, 1.0), (6, 0.85), (4, 0.65), (2, 0.4), (1, 0.2), (0, 0.0)])
+    # 역이 멀수록 버스 몫을 키운다. 기울기 0.4 < 1 이라 역이 가까워지면 총점은 늘 오른다
+    bus_max = 0.30 + (0.70 - subway) * 0.4
 
-    # 버스 보너스 (300m 이내 정류장 수)
-    bus_count = _count_within(bus, 300)
-    bus_bonus = min(bus_count * 0.04, 0.15)
-
-    return min(subway_score + bus_bonus, 1.0)
+    return round(min(subway + bus_ratio * bus_max, 1.0), 3)
 
 
 def _score_convenience(facilities: dict) -> float:
@@ -320,4 +310,13 @@ if __name__ == "__main__":
     assert _score_food({"restaurant_500": 50}) == 0.85
     assert _score_food({"restaurant_500": 49}) == 0.70
     assert _score_food({"restaurant": [{"distance": 100}] * 45}) == 0.70  # 데모: 목록 45건으로 센다
+    # 교통: 역 바로 앞이라도 버스 0개면 만점 아님, 둘 다 좋아야 만점, 버스만 촘촘해도 절반 넘게
+    near_stn = {"subway": [{"distance": 100}]}
+    bus8 = {"bus": [{"distance": 100}] * 8}
+    assert _score_transit(near_stn) == 0.70
+    assert _score_transit({**near_stn, **bus8}) == 1.0
+    assert _score_transit(bus8) == 0.58
+    # 역이 가까워지면 버스 조건이 같을 때 점수는 줄지 않는다
+    s = [_score_transit({"subway": [{"distance": m}], **bus8}) for m in (2000, 1300, 900, 600, 400, 250)]
+    assert s == sorted(s), s
     print("ok")
